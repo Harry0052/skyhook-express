@@ -1,0 +1,75 @@
+{
+	"_comment": "All balance numbers for Skyhook Express live here. Units: pixels, seconds.",
+	"gravity": 1500.0,
+	"run_speed_min": 300.0,
+	"run_speed_max": 430.0,
+	"speed_ramp_roofs": 56,
+	"hop_speed": 280.0,
+	"rope_max": 290.0,
+	"rope_min": 80.0,
+	"lit_min_up": 24.0,
+	"lit_back": 36.0,
+	"lit_hysteresis": 40.0,
+	"pump_accel": 620.0,
+	"boost_pump_mult": 1.6,
+	"boost_reel": 0.3,
+	"boost_reel_time": 0.5,
+	"max_speed": 950.0,
+	"fast_drop_speed": 980.0,
+	"fast_drop_keep_x": 0.3,
+	"body_radius": 13.0,
+	"feet_offset": 14.0,
+	"ledge_assist": 26.0,
+	"wall_bounce": 0.25,
+	"press_buffer": 0.14,
+	"pickup_radius": 30.0,
+	"ring_radius": 28.0,
+	"carry_max": 3,
+	"street_y": 0.0,
+	"px_per_meter": 20.0,
+	"roofs_per_block": 8,
+	"loop_period_roofs": 64,
+	"score": {
+		"meter": 1,
+		"land": 5,
+		"perfect_land": 20,
+		"perfect_release": 10,
+		"delivery": 50,
+		"block": 100
+	},
+	"chain_tiers": [
+		3,
+		5,
+		10
+	],
+	"chain_mult": [
+		1,
+		2,
+		3,
+		5
+	],
+	"camera": {
+		"zoom": 0.74,
+		"lead_x": 150.0,
+		"courier_screen_y": 0.6
+	},
+	"tutorial": {
+		"slow_scale": 0.3,
+		"segments": 3
+	},
+	"anchor_dx": 90.0,
+	"anchor_h": 195.0,
+	"pad_before": 22.0,
+	"pad_after": 12.0,
+	"pad_extra_mover": 10.0,
+	"min_gap": 150.0,
+	"ring_heights": {
+		"low": 50.0,
+		"mid": 90.0,
+		"high": 132.0
+	},
+	"max_climb": 34.0,
+	"ring_dx": 262.0,
+	"ring_boost_lift": 55.0,
+	"seed_pool": 48
+}

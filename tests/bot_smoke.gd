@@ -1,0 +1,210 @@
+extends Bot
+## End-to-end play-test: drives the real game with real touch events through
+## every screen and captures screenshots as evidence.
+##   tools/run_bot.sh bot_smoke.gd /tmp/shots 390x844
+
+
+func _game() -> Node:
+	return App.current
+
+
+func _sim() -> SkySim:
+	return App.current.get("sim")
+
+
+func run() -> void:
+	var vp := App.viewport_size()
+	var thumb := Vector2(vp.x * 0.5, vp.y * 0.78)
+
+	step("home screen")
+	await wait_state("HOME")
+	await wait(0.6)
+	audit_touch_targets()
+	expect(find("PlayButton") != null, "home shows a PLAY button")
+	expect(find("NewRunButton") == null, "no 'New run' on a fresh save")
+	await shot("home")
+
+	step("settings from home")
+	await tap_node("SettingsButton")
+	await wait_for("SettingsModal")
+	await wait(0.4)
+	audit_touch_targets()
+	await shot("settings")
+	await tap_node("ReducedMotionToggle")
+	expect(bool(Save.setting("reduced_motion")), "reduce-motion toggle switches on")
+	await tap_node("ReducedMotionToggle")
+	expect(not bool(Save.setting("reduced_motion")), "and off again")
+	var slider := await wait_for("SfxSlider")
+	if slider != null:
+		var r := slider.get_global_rect()
+		await drag(Vector2(r.position.x + r.size.x * 0.9, r.get_center().y), Vector2(r.position.x + r.size.x * 0.3, r.get_center().y), 0.2)
+		expect(float(Save.setting("sfx")) < 0.6, "dragging the SFX slider lowers the volume (now %.2f)" % float(Save.setting("sfx")))
+	await tap_node("DoneButton")
+	await wait(0.3)
+	expect(App.modal_count() == 0, "settings closed")
+
+	step("first run: onboarding card")
+	await tap_node("PlayButton")
+	await wait_screen("game")
+	expect(App.state == "TUTORIAL", "first run starts in TUTORIAL state")
+	await wait_for("IntroModal")
+	await wait(0.3)
+	await shot("onboarding")
+	await tap_node("GoButton")
+	await wait(0.3)
+
+	step("tutorial: hold to hook, release on the glow (real touches)")
+	var sim := _sim()
+	expect(await wait_until(func() -> bool: return not sim.lit.is_empty() and not sim.on_ground, 8.0), "first anchor lights up")
+	await shot("tutorial_hold_hint")
+	touch_down(thumb)
+	await wait_frames(3)
+	expect(sim.attached, "touch-and-hold grabs the lit anchor")
+	expect(sim.attaches == 1, "exactly one attach for the hold")
+	expect(await wait_until(func() -> bool: return sim.sweet, 8.0), "the release cue appears")
+	await shot("tutorial_release_cue")
+	expect(sim.attaches == 1, "still exactly one attach while holding (T01)")
+	touch_up(thumb)
+	await wait_frames(2)
+	expect(not sim.attached, "lifting the finger releases the rope")
+	expect(sim.perfect_releases == 1, "release on the cue is a perfect release")
+	await wait(0.15)
+	await shot("flight")
+	expect(await wait_until(func() -> bool: return sim.on_ground and sim.roof_i == 1, 6.0), "lands on the next roof")
+	expect(sim.perfect_landings == 1, "on its pad: a perfect landing")
+	await wait(0.2)
+	await shot("perfect_landing")
+
+	step("tutorial: second crossing with a parcel and a ring")
+	for crossing in 2:
+		var from_roof := sim.roof_i
+		if not await wait_until(func() -> bool: return (not sim.lit.is_empty() and not sim.on_ground) or sim.dead, 8.0):
+			fail("anchor %d never lit" % crossing)
+		touch_down(thumb)
+		await wait_until(func() -> bool: return sim.sweet or sim.dead, 8.0)
+		touch_up(thumb)
+		await wait_until(func() -> bool: return (sim.on_ground and sim.roof_i > from_roof) or sim.dead, 6.0)
+		expect(sim.roof_i > from_roof and not sim.dead, "crossing %d succeeded" % (crossing + 2))
+	expect(await wait_until(func() -> bool: return App.state == "PLAYING", 4.0), "tutorial hands over to PLAYING")
+	expect(bool(Save.data["tutorial_complete"]), "tutorial completion is saved")
+	await shot("tutorial_done")
+
+	step("swipe down fast-drops (real drag gesture)")
+	if await wait_until(func() -> bool: return not sim.lit.is_empty() and not sim.on_ground, 8.0):
+		touch_down(thumb)
+		await wait_until(func() -> bool: return sim.attached and sim.vel.x > 0.0 and sim.pos.x > sim.anchor_pos(sim.anchor).x, 4.0)
+		touch_up(thumb)
+		await wait_frames(4)
+		var before := sim.vel.y
+		touch_down(thumb)
+		await wait_frames(1)
+		touch_move(thumb + Vector2(0, 40))
+		await wait_frames(1)
+		touch_move(thumb + Vector2(0, 110))
+		await wait_frames(2)
+		expect(sim.dead or sim.on_ground or sim.vel.y > before + 200.0, "swipe down triggers the dive")
+		touch_up(thumb + Vector2(0, 110))
+		await wait_until(func() -> bool: return sim.dead or sim.on_ground, 6.0)  # let the dive play out
+
+	step("auto-player takes over for a longer run")
+	if sim.dead:  # the test dive went into the gap: that run is over, start the next one
+		await wait_screen("results", 8.0)
+		await wait(0.4)
+		await tap_node("RetryButton")
+		await wait_screen("game")
+	_game().set("autoplay", true)
+	sim = _sim()
+	expect(await wait_until(func() -> bool: return sim.roof_i >= 6 or sim.dead, 40.0), "auto-player reaches roof 6")
+	await shot("gameplay_1")
+	expect(await wait_until(func() -> bool: return sim.roof_i >= 11 or sim.dead, 40.0), "auto-player reaches roof 11")
+	await wait_until(func() -> bool: return sim.attached and not sim.on_ground, 6.0)
+	await shot("gameplay_2")
+	expect(not sim.dead, "auto-player is still alive")
+
+	step("pause freezes the run; resume continues")
+	await tap_node("PauseButton")
+	expect(await wait_until(func() -> bool: return App.state == "PAUSED", 2.0), "pause button pauses")
+	var frozen_tick := sim.tick
+	var frozen_pos := sim.pos
+	await wait(1.0)
+	expect(sim.tick == frozen_tick and sim.pos == frozen_pos, "simulation is frozen while paused")
+	audit_touch_targets()
+	await shot("paused")
+	await tap_node("ResumeButton")
+	expect(await wait_until(func() -> bool: return App.state == "PLAYING", 2.0), "resume returns to PLAYING")
+	await wait(0.3)
+	expect(sim.tick > frozen_tick, "simulation runs again after resume")
+
+	step("back button pauses and resumes")
+	App.handle_back()
+	expect(await wait_until(func() -> bool: return App.state == "PAUSED", 2.0), "back pauses during play")
+	App.handle_back()
+	expect(await wait_until(func() -> bool: return App.state == "PLAYING", 2.0), "back again resumes")
+
+	step("app sent to background auto-pauses")
+	App.notification(NOTIFICATION_APPLICATION_PAUSED)
+	expect(await wait_until(func() -> bool: return App.state == "PAUSED", 2.0), "backgrounding the app pauses the run")
+	expect(Save.flush(), "save is flushed on background")
+
+	step("save & go home keeps the run resumable")
+	await tap_node("Save&GoHomeButton")
+	await wait_screen("home")
+	await wait(0.4)
+	expect(find("NewRunButton") != null, "home offers CONTINUE RUN + New run")
+	await shot("home_continue")
+	await tap_node("PlayButton")
+	await wait_screen("game")
+	sim = _sim()
+	expect(sim.roof_i >= 6, "run resumed from a later rooftop (roof %d)" % sim.roof_i)
+	expect(App.state == "PLAYING", "resumed straight into PLAYING")
+	await wait(0.5)
+	await shot("resumed")
+
+	step("game over -> results")
+	var score_before := sim.score
+	expect(await wait_until(func() -> bool: return sim.dead, 30.0), "without input the courier eventually falls")
+	expect(sim.game_overs == 1, "exactly one game over")
+	await wait_screen("results", 8.0)
+	await wait(0.6)
+	expect(App.state == "RESULTS", "state is RESULTS")
+	audit_touch_targets()
+	expect(find("ReasonLabel") != null, "results explain why the run ended")
+	expect(int(Save.data["best_score"]) >= score_before, "best score was banked (%d)" % int(Save.data["best_score"]))
+	await shot("results")
+
+	step("retry is instant")
+	await tap_node("RetryButton")
+	await wait_screen("game")
+	sim = _sim()
+	expect(sim.score < 30 and sim.chain == 0 and not sim.attached, "retry starts a clean run")
+	await wait(0.4)
+	await tap_node("PauseButton")
+	await wait_until(func() -> bool: return App.state == "PAUSED", 2.0)
+	await tap_node("Save&GoHomeButton")
+	await wait_screen("home")
+
+	step("wardrobe")
+	Save.data["stamps"] = maxi(int(Save.data["stamps"]), 6)  # enough for one unlock, to exercise the purchase path
+	await tap_node("WardrobeButton")
+	await wait_screen("wardrobe")
+	await wait(0.4)
+	audit_touch_targets()
+	await shot("wardrobe")
+	var stamps := int(Save.data["stamps"])
+	await tap_node("Action_grapple_comet")
+	await wait_for("ConfirmModal")
+	await wait(0.3)
+	await shot("wardrobe_confirm")
+	await tap_node("YesButton")
+	await wait(0.6)
+	expect(Progress.owns(Save.data, "grapple_comet"), "purchase unlocked the item")
+	expect(int(Save.data["stamps"]) == stamps - 5, "and cost exactly 5 stamps")
+	expect(str(Save.data["equipped"]["grapple"]) == "grapple_comet", "the new item is equipped")
+	await shot("wardrobe_bought")
+	await tap_node("Action_outfit_night")  # still locked: explains what is missing
+	await wait(0.4)
+	expect(not Progress.owns(Save.data, "outfit_night"), "a locked item cannot be taken for free")
+	await tap_node("BackButton")
+	await wait_screen("home")
+	await wait(0.3)
+	await shot("home_end")

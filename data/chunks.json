@@ -1,0 +1,53 @@
+{
+	"_comment": "Authored skyline chunks. Each slot is one rooftop plus the gap after it. w: roof width (px). dy: next roof top relative to this one (negative = higher; each chunk's dy values sum to zero so the skyline never drifts and the late game repeats exactly). anchor: fixed | mover | boost. depth: how far onto the next roof the ideal release lands (px) - the generator derives the gap width from the measured swing reach in data/reach.json, so a smaller depth means a wider, tighter gap. hazard: none | billboard | drone. parcel: none | roof | air. ring: none | low | mid | high.",
+	"tutorial": [
+		{"w": 300, "dy": 0, "anchor": "fixed", "depth": 124, "hazard": "none", "parcel": "none", "ring": "none"},
+		{"w": 270, "dy": 20, "anchor": "fixed", "depth": 122, "hazard": "none", "parcel": "roof", "ring": "mid"},
+		{"w": 260, "dy": 0, "anchor": "fixed", "depth": 118, "hazard": "none", "parcel": "none", "ring": "none"}
+	],
+	"chunks": {
+		"dock_run": {
+			"name": "Dock Run",
+			"slots": [
+				{"w": 240, "dy": 10, "anchor": "fixed", "depth": 112, "hazard": "none", "parcel": "roof", "ring": "none"},
+				{"w": 225, "dy": -24, "anchor": "fixed", "depth": 108, "hazard": "none", "parcel": "none", "ring": "mid"},
+				{"w": 215, "dy": 40, "anchor": "fixed", "depth": 104, "hazard": "none", "parcel": "air", "ring": "none"},
+				{"w": 230, "dy": 0, "anchor": "boost", "depth": 108, "hazard": "none", "parcel": "none", "ring": "high"},
+				{"w": 210, "dy": -28, "anchor": "fixed", "depth": 104, "hazard": "none", "parcel": "roof", "ring": "none"},
+				{"w": 220, "dy": 44, "anchor": "fixed", "depth": 100, "hazard": "billboard", "parcel": "none", "ring": "low"},
+				{"w": 225, "dy": -22, "anchor": "mover", "depth": 104, "hazard": "none", "parcel": "air", "ring": "none"},
+				{"w": 250, "dy": -20, "anchor": "fixed", "depth": 106, "hazard": "none", "parcel": "none", "ring": "mid"}
+			]
+		},
+		"crane_row": {
+			"name": "Crane Row",
+			"slots": [
+				{"w": 220, "dy": 0, "anchor": "mover", "depth": 102, "hazard": "none", "parcel": "roof", "ring": "none"},
+				{"w": 210, "dy": 30, "anchor": "fixed", "depth": 96, "hazard": "billboard", "parcel": "none", "ring": "low"},
+				{"w": 215, "dy": -28, "anchor": "boost", "depth": 100, "hazard": "none", "parcel": "air", "ring": "none"},
+				{"w": 205, "dy": 20, "anchor": "mover", "depth": 98, "hazard": "none", "parcel": "none", "ring": "high"},
+				{"w": 225, "dy": -22, "anchor": "fixed", "depth": 98, "hazard": "drone", "parcel": "roof", "ring": "none"},
+				{"w": 210, "dy": 54, "anchor": "fixed", "depth": 94, "hazard": "none", "parcel": "none", "ring": "mid"},
+				{"w": 215, "dy": -28, "anchor": "boost", "depth": 98, "hazard": "billboard", "parcel": "air", "ring": "none"},
+				{"w": 240, "dy": -26, "anchor": "mover", "depth": 100, "hazard": "none", "parcel": "none", "ring": "mid"}
+			]
+		},
+		"drone_alley": {
+			"name": "Drone Alley",
+			"slots": [
+				{"w": 215, "dy": 20, "anchor": "fixed", "depth": 96, "hazard": "drone", "parcel": "roof", "ring": "none"},
+				{"w": 205, "dy": -24, "anchor": "boost", "depth": 96, "hazard": "none", "parcel": "none", "ring": "high"},
+				{"w": 210, "dy": 40, "anchor": "mover", "depth": 94, "hazard": "drone", "parcel": "air", "ring": "none"},
+				{"w": 220, "dy": -16, "anchor": "fixed", "depth": 94, "hazard": "billboard", "parcel": "none", "ring": "low"},
+				{"w": 200, "dy": -20, "anchor": "boost", "depth": 94, "hazard": "none", "parcel": "roof", "ring": "none"},
+				{"w": 215, "dy": 50, "anchor": "fixed", "depth": 92, "hazard": "drone", "parcel": "none", "ring": "mid"},
+				{"w": 210, "dy": -28, "anchor": "mover", "depth": 94, "hazard": "none", "parcel": "air", "ring": "none"},
+				{"w": 235, "dy": -22, "anchor": "fixed", "depth": 96, "hazard": "billboard", "parcel": "none", "ring": "low"}
+			]
+		}
+	},
+	"neighborhoods": {
+		"hood_dusk": {"first": "dock_run", "mix": ["dock_run", "dock_run", "crane_row", "drone_alley"]},
+		"hood_neon": {"first": "crane_row", "mix": ["crane_row", "drone_alley", "drone_alley", "dock_run"]}
+	}
+}

@@ -1,0 +1,15 @@
+{
+	"_comment": "Everything the wardrobe can unlock. All items are cosmetic. cost is in delivery stamps.",
+	"outfits": [
+		{"id": "outfit_classic", "name": "Classic Courier", "cost": 0, "jacket": "FFB45E", "trim": "F7F8FC", "scarf": "4DD5FF", "helmet": "F7F8FC", "visor": "14213D"},
+		{"id": "outfit_night", "name": "Night Owl", "cost": 8, "jacket": "2B3F6E", "trim": "4DD5FF", "scarf": "FFB45E", "helmet": "14213D", "visor": "4DD5FF"}
+	],
+	"grapples": [
+		{"id": "grapple_standard", "name": "Standard Cable", "cost": 0, "style": "solid"},
+		{"id": "grapple_comet", "name": "Comet Line", "cost": 5, "style": "comet"}
+	],
+	"hoods": [
+		{"id": "hood_dusk", "name": "Dusk Docks", "cost": 0, "sky": ["14213D", "2A3466", "6A4A7C", "FFB45E"], "tower": "1B2B50", "tower_top": "33487C", "far": ["1D2C54", "27386A"], "window": "FFB45E"},
+		{"id": "hood_neon", "name": "Neon Market", "cost": 12, "sky": ["0B1228", "14213D", "23305C", "2F6F8F"], "tower": "111C3A", "tower_top": "24376A", "far": ["101A36", "17244A"], "window": "4DD5FF"}
+	]
+}
