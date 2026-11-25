@@ -23,7 +23,7 @@ func _enter() -> void:
 	var burst := Burst.new()
 	add_child(burst)
 
-	var safe := UI.safe_area(20.0)
+	var safe := UI.safe_area(20.0, 520.0)
 	add_child(safe)
 	var col := UI.vbox(12)
 	safe.add_child(col)
@@ -60,10 +60,10 @@ func _enter() -> void:
 	body.add_child(_stat("Best chain", str(int(summary.get("best_chain", 0)))))
 	body.add_child(_stat("Perfect landings", str(int(summary.get("perfect_landings", 0)))))
 	body.add_child(_rule())
-	var reward := UI.hbox(10)
-	reward.alignment = BoxContainer.ALIGNMENT_CENTER
-	reward.name = "RewardRow"
 	if stamps > 0:
+		var reward := UI.hbox(10)
+		reward.alignment = BoxContainer.ALIGNMENT_CENTER
+		reward.name = "RewardRow"
 		reward.add_child(StampIcon.new(28))
 		reward.add_child(UI.label("+%d stamp%s   (wallet %d)" % [stamps, "" if stamps == 1 else "s", int(Save.data["stamps"])], 18, Pal.AMBER, true))
 		body.add_child(reward)

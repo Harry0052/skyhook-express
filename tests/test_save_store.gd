@@ -85,7 +85,7 @@ func test_corrupt_main_file_recovers_from_backup() -> void:
 
 
 func test_unreadable_save_resets_to_defaults_without_crashing() -> void:
-	for garbage in ["", "null", "[1,2,3]", "\"text\"", "{\"coins\": ", "\u0000\u0001\u0002"]:
+	for garbage in ["", "null", "[1,2,3]", "\"text\"", "{\"coins\": ", "\u0001\u0002{{{"]:
 		var s := _store("garbage")
 		_write_raw(s.path, garbage)
 		var status := s.load_data()

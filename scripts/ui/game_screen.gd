@@ -106,7 +106,9 @@ func _show_intro() -> void:
 	_intro.closed.connect(func(_r: String) -> void:
 		_intro = null
 		_started = true)
-	get_tree().create_timer(3.0).timeout.connect(func() -> void:
+	var auto := create_tween()  # bound to this screen, so it cannot fire after the screen is gone
+	auto.tween_interval(3.0)
+	auto.tween_callback(func() -> void:
 		if _intro != null and is_instance_valid(_intro):
 			_intro.close("timeout"))
 
@@ -144,9 +146,7 @@ func _end_touch() -> void:
 
 
 func on_back() -> bool:
-	if _intro != null:
-		return false
-	return false  # default: App pauses the run
+	return false  # default handling: dialogs close first, otherwise App pauses the run
 
 
 # ---- frame loop -------------------------------------------------------------------
@@ -191,13 +191,13 @@ func _on_event(e: Dictionary) -> void:
 		"attach":
 			Audio.play("attach", -2.0, 1.0, 0.05)
 			App.haptic(10)
-			view.fx.sparkle(sim.anchor_pos(sim.anchor), Pal.CYAN, 6)
+			view.fx.sparkle(e["at"], Pal.CYAN, 6)
 		"release":
 			Audio.play("release", -6.0)
 		"perfect_release":
 			Audio.play("perfect_release")
 			App.haptic(18)
-			hud.pop(screen + Vector2(0, -46), "PERFECT!", Pal.SNOW, 26.0)
+			hud.pop(screen + Vector2(0, -50), "CLEAN RELEASE", Pal.SNOW, 17.0)
 			view.fx.sparkle(at, Pal.SNOW, 10)
 			Fx.slowmo(get_tree(), 0.35, 0.5)  # the signature half-second of slow motion
 		"land":
@@ -329,7 +329,7 @@ func _show_hint(text: String, secs: float, gesture: String) -> void:
 
 
 func _update_coach(delta: float) -> void:
-	var anchor := Vector2(size.x * 0.5, size.y * 0.8)
+	var anchor := Vector2(size.x * 0.5, size.y * 0.87)
 	_hint_left = maxf(0.0, _hint_left - delta)
 	if _tutorial and not sim.dead and _started:
 		if _waiting_for_hold():

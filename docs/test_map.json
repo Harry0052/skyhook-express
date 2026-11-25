@@ -1,0 +1,46 @@
+{
+	"title": "Skyhook Express",
+	"web_note": "exported. An earlier build of this export was loaded and played with touch input in headless Chromium; the files from this run were not re-opened",
+	"sweeps": [
+		{"label": "Seed-pool fairness sweep (every gap of every pooled city, both neighbourhoods)", "file": "docs/seed_pool_report.txt", "prefixes": ["SEED POOL:"], "ok_pattern": "\\b0 failed"}
+	],
+	"blueprint": [
+		{"id": "T01", "text": "Hold while a reachable anchor is lit attaches only once.",
+			"tests": ["test_grapple.gd::test_t01_hold_while_anchor_lit_attaches_only_once", "test_grapple.gd::test_t01_landing_while_holding_does_not_regrab"],
+			"bot": ["still exactly one attach while holding (T01)"]},
+		{"id": "T02", "text": "Releasing preserves tangential momentum.",
+			"tests": ["test_grapple.gd::test_t02_release_preserves_tangential_momentum"]},
+		{"id": "T03", "text": "Missing an anchor does not lock controls.",
+			"tests": ["test_grapple.gd::test_t03_missing_an_anchor_does_not_lock_controls", "test_run_rules.gd::test_missed_roof_is_recoverable_with_a_grapple"]},
+		{"id": "T04", "text": "Falling triggers exactly one game-over.",
+			"tests": ["test_run_rules.gd::test_t04_falling_triggers_exactly_one_game_over", "test_flow.gd::test_full_screen_flow_and_state_machine"],
+			"bot": ["exactly one game over"]},
+		{"id": "T05", "text": "Retry resets rope and combo.",
+			"tests": ["test_run_rules.gd::test_t05_retry_resets_rope_and_combo"], "bot": ["retry starts a clean run"]},
+		{"id": "T06", "text": "Best score survives restart.",
+			"tests": ["test_progress.gd::test_t06_best_score_survives_restart"], "bot": ["best score was banked"]}
+	],
+	"matrix": [
+		{"case": "Cold start", "tests": ["test_flow.gd::test_full_screen_flow_and_state_machine"], "bot": ["home shows a PLAY button"]},
+		{"case": "First tutorial", "bot": ["first run starts in TUTORIAL state", "tutorial hands over to PLAYING", "tutorial completion is saved"]},
+		{"case": "Interruption / phone call", "how": "Simulated: the OS 'application paused' notification is sent mid-run. A real call needs a device.", "bot": ["backgrounding the app pauses the run"]},
+		{"case": "App background then resume", "bot": ["backgrounding the app pauses the run", "save is flushed on background"], "tests": ["test_flow.gd::test_full_screen_flow_and_state_machine"]},
+		{"case": "Rapid double tapping", "how": "A second press while already holding, and presses in the air, must not re-grab or lock the controls.", "tests": ["test_grapple.gd::test_t01_hold_while_anchor_lit_attaches_only_once", "test_grapple.gd::test_t03_missing_an_anchor_does_not_lock_controls", "test_run_rules.gd::test_random_input_stress_keeps_every_invariant"], "soak": true},
+		{"case": "Swipe off-screen", "how": "The soak drags touches past the bottom edge of the screen; the dive gesture is checked with a real drag.", "soak": true, "bot": ["swipe down triggers the dive"]},
+		{"case": "Orientation / aspect mismatch", "how": "Portrait is locked in the project settings; layouts are checked from 9:16 phones to a 3:4 tablet. Rotating a real device is in the manual plan.", "sizes": 4},
+		{"case": "30 fps vs 60 fps", "tests": ["test_run_rules.gd::test_frame_rate_independence_30_vs_60_fps"]},
+		{"case": "Mute and reduced motion", "tests": ["test_kit.gd::test_music_and_sound_volumes_are_independent_and_can_mute", "test_kit.gd::test_reduce_motion_switch_disables_slow_motion"], "bot": ["reduce-motion toggle switches on", "dragging the SFX slider lowers the volume"]},
+		{"case": "No connectivity", "how": "No script uses a network API and the Android export requests no network permission; every check here ran offline.", "tests": ["test_kit.gd::test_game_needs_no_network"]},
+		{"case": "Invalid save file", "tests": ["test_save_store.gd::test_corrupt_main_file_recovers_from_backup", "test_save_store.gd::test_unreadable_save_resets_to_defaults_without_crashing", "test_save_store.gd::test_invalid_fields_are_repaired_field_by_field", "test_progress.gd::test_sanitize_repairs_bad_save_data"]},
+		{"case": "Full replay / reset", "tests": ["test_kit.gd::test_reset_progress_clears_progress_but_keeps_settings", "test_run_rules.gd::test_t05_retry_resets_rope_and_combo"], "bot": ["confirming starts a fresh run"]},
+		{"case": "Completion twice in one frame", "tests": ["test_progress.gd::test_a_run_is_banked_exactly_once", "test_run_rules.gd::test_parcel_pickup_and_ring_delivery_award_once", "test_flow.gd::test_full_screen_flow_and_state_machine"]},
+		{"case": "Launch on small screen", "bot_label": "360x640"},
+		{"case": "Larger text", "large_text": true, "tests": ["test_kit.gd::test_larger_text_scales_fonts"]}
+	],
+	"not_tested": [
+		"Play on a physical phone or tablet: touch feel, real frame rate, heat and battery, real notches. The play-throughs use scripted touches on a software renderer.",
+		"Sound by ear. Levels, lengths and the loop seam were checked numerically only.",
+		"iOS export (needs macOS and Xcode) and release-signed Android builds.",
+		"Device rotation, incoming calls and low-memory kills on real hardware (the app-pause path was simulated)."
+	]
+}

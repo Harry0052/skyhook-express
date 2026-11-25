@@ -37,7 +37,7 @@
 			"slots": [
 				{"w": 215, "dy": 20, "anchor": "fixed", "depth": 96, "hazard": "drone", "parcel": "roof", "ring": "none"},
 				{"w": 205, "dy": -24, "anchor": "boost", "depth": 96, "hazard": "none", "parcel": "none", "ring": "high"},
-				{"w": 210, "dy": 40, "anchor": "mover", "depth": 94, "hazard": "drone", "parcel": "air", "ring": "none"},
+				{"w": 210, "dy": 40, "anchor": "fixed", "depth": 96, "hazard": "drone", "parcel": "air", "ring": "none"},
 				{"w": 220, "dy": -16, "anchor": "fixed", "depth": 94, "hazard": "billboard", "parcel": "none", "ring": "low"},
 				{"w": 200, "dy": -20, "anchor": "boost", "depth": 94, "hazard": "none", "parcel": "roof", "ring": "none"},
 				{"w": 215, "dy": 50, "anchor": "fixed", "depth": 92, "hazard": "drone", "parcel": "none", "ring": "mid"},

@@ -5,6 +5,7 @@ extends Node2D
 ## is drawn each frame by the dynamic layer. This node's transform is the camera.
 
 const BASE_VISIBLE_WIDTH := 527.0   ## world px across the screen (same look-ahead on every device)
+const ART_SCALE := 1.3              ## the courier is drawn larger than its hit box
 const MIN_VISIBLE_HEIGHT := 760.0
 
 var sim: SkySim
@@ -197,6 +198,10 @@ func _draw_dynamic() -> void:
 		d.draw_polygon(PackedVector2Array([Vector2(p0, top - 12), Vector2(p1, top - 12), Vector2(p1 + 5, top - 46), Vector2(p0 - 5, top - 46)]),
 			PackedColorArray([Draw.alpha(Pal.CYAN, a_pad), Draw.alpha(Pal.CYAN, a_pad), Draw.alpha(Pal.CYAN, 0.0), Draw.alpha(Pal.CYAN, 0.0)]))
 		Draw.rounded_rect(d, Rect2(p0, top - 13, p1 - p0, 4), Draw.alpha(Pal.CYAN, 0.9 if ahead else 0.45), 2.0)
+		if int(j) == sim.roof_i + 1:  # a bobbing arrow marks the pad to aim for
+			var mid := Vector2((p0 + p1) * 0.5, top - 62.0 - (0.0 if App.reduced_motion() else 5.0 * pulse))
+			Draw.triangle(d, mid + Vector2(-11, -9), mid + Vector2(11, -9), mid + Vector2(0, 8), CourierArt.OUTLINE)
+			Draw.triangle(d, mid + Vector2(-7, -7), mid + Vector2(7, -7), mid + Vector2(0, 4.5), Pal.CYAN)
 
 		for h in seg["hazards"]:
 			_draw_hazard(d, h)
@@ -374,12 +379,14 @@ func _draw_courier(d: Node2D) -> void:
 			var k := float(i) / float(n)
 			d.draw_line(_trail[i - 1], _trail[i], Draw.alpha(rope_col, 0.32 * k), 2.0 + 7.0 * k, true)
 
+	# keep the feet on the roof line while scaling the art up around them
+	var art_pos := draw_pos + Vector2(0, -14.0 * (ART_SCALE - 1.0))
 	if sim.attached and not sim.dead:
 		var ap := sim.anchor_pos(sim.anchor)
-		var hand := CourierArt.hand_point(draw_pos, aim) if not sim.on_ground else draw_pos + Vector2(4, -14)
+		var hand := CourierArt.hand_point(art_pos, aim, ART_SCALE) if not sim.on_ground else art_pos + Vector2(5, -20)
 		if sim.sweet:  # the release cue
 			d.draw_line(hand, ap, Draw.alpha(Pal.SNOW, 0.35), 13.0, true)
-			Draw.ring(d, draw_pos, 27.0 + (0.0 if App.reduced_motion() else 3.0 * sin(clock * 20.0)), Pal.SNOW, 3.5)
+			Draw.ring(d, art_pos, 32.0 + (0.0 if App.reduced_motion() else 3.0 * sin(clock * 20.0)), Pal.SNOW, 3.5)
 		d.draw_line(hand, ap, CourierArt.OUTLINE, 6.5, true)
 		if str(grapple.get("style", "solid")) == "comet":
 			Draw.dashed_line(d, hand, ap, rope_col, 4.0, 9.0, 5.0, -clock * 60.0)
@@ -390,4 +397,4 @@ func _draw_courier(d: Node2D) -> void:
 
 	if sim.on_ground and not sim.dead:
 		Draw.ellipse(d, Vector2(draw_pos.x, draw_pos.y + 15.0), Vector2(13, 3.5), Color(0, 0, 0, 0.3), 14)
-	CourierArt.draw(d, draw_pos, outfit, pose, clock, sim.vel, aim, sim.carried, 1.12)
+	CourierArt.draw(d, art_pos, outfit, pose, clock, sim.vel, aim, sim.carried, ART_SCALE)

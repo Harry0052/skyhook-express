@@ -17,6 +17,7 @@ var _pause: KitButton
 var _float_host: Control
 
 var _last := {"score": -1, "meters": -1, "chain": -1, "carried": -1, "deliveries": -1, "tier": -1}
+var _recent: Array[Dictionary] = []
 var _carried: int = 0
 var _carry_max: int = 3
 var _chain: int = 0
@@ -144,7 +145,20 @@ func refresh(sim: SkySim) -> void:
 ## Rising feedback text at a screen position (e.g. "PERFECT +20").
 func pop(screen_pos: Vector2, text: String, color: Color, size: float = 22.0) -> void:
 	var sz := App.viewport_size()
-	var p := Vector2(clampf(screen_pos.x, 70.0, sz.x - 70.0), clampf(screen_pos.y, 130.0, sz.y - 60.0))
+	var now := Time.get_ticks_msec()
+	var p := Vector2(clampf(screen_pos.x, 90.0, sz.x - 90.0), clampf(screen_pos.y, 150.0, sz.y - 60.0))
+	# nudge upward past any message that appeared in the last moment, so texts never overlap
+	_recent = _recent.filter(func(r: Dictionary) -> bool: return now - int(r["msec"]) < 600)
+	var moved := true
+	while moved:
+		moved = false
+		for r in _recent:
+			var other: Vector2 = r["pos"]
+			if absf(other.x - p.x) < 190.0 and absf(other.y - p.y) < 34.0:
+				p.y = other.y - 34.0
+				moved = true
+	p.y = maxf(p.y, 150.0)
+	_recent.append({"pos": p, "msec": now})
 	Fx.float_text(_float_host, p, text, color, size)
 
 

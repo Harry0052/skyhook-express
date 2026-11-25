@@ -231,7 +231,9 @@ static func build_segment(t: Dictionary, i: int, x0: float, w: float, y: float, 
 			hazards.append({"kind": "billboard", "rect": Rect2(next_x0 + 34.0, next_y - 214.0, 24.0, 84.0), "pole_y": next_y})
 		"drone":
 			# Patrols up and down across the approach: time the launch or keep the arc low.
-			hazards.append({"kind": "drone", "base": Vector2(next_x0 - 52.0, next_y - 142.0), "amp": Vector2(0.0, 46.0), "period": 2.3, "phase": float(spec["hazard_phase"]), "r": 15.0})
+			# (never paired with a moving anchor in the authored chunks: two independent
+			# moving parts in one gap made some timings unfair - see docs/seed_pool_report.txt)
+			hazards.append({"kind": "drone", "base": Vector2(next_x0 - 52.0, next_y - 146.0), "amp": Vector2(0.0, 42.0), "period": 2.3, "phase": float(spec["hazard_phase"]), "r": 14.0})
 
 	var parcels: Array[Dictionary] = []
 	match str(spec["parcel"]):

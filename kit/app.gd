@@ -153,6 +153,23 @@ func _exit_tree() -> void:
 	_screens.clear()
 
 
+## Test hook: forget the running session so a test can boot the main scene again.
+func reset_for_tests() -> void:
+	_close_all_modals()
+	get_tree().paused = false
+	Engine.time_scale = 1.0
+	_started = false
+	current = null
+	screen_name = ""
+	state = "BOOT"
+	state_log.clear()
+	transitioning = false
+	nav_count = 0
+	_pause_modal = null
+	_cfg.clear()
+	_screens.clear()
+
+
 # ---- navigation -------------------------------------------------------------
 ## Switches screen with a short fade. Re-entrant calls are ignored.
 func go(screen: String, screen_args: Dictionary = {}, instant: bool = false) -> void:
@@ -171,6 +188,9 @@ func go(screen: String, screen_args: Dictionary = {}, instant: bool = false) -> 
 		await t.finished
 	_close_all_modals()
 	_pause_modal = null
+	if _toast != null and is_instance_valid(_toast):
+		_toast.queue_free()
+		_toast = null
 	if get_tree().paused:
 		get_tree().paused = false
 		paused_changed.emit(false)
@@ -276,9 +296,27 @@ func handle_back() -> void:
 		"HOME":
 			Save.flush()
 			if OS.has_feature("android"):
-				get_tree().quit()
+				quit_app()
 		_:
 			go(str(_cfg.get("first", "home")))
+
+
+## Saves, silences audio and exits. Use this instead of get_tree().quit().
+func quit_app(exit_code: int = 0) -> void:
+	Save.flush()
+	Audio.shutdown()
+	Engine.time_scale = 1.0
+	# take the interface down first: nothing may draw text once the fonts are released
+	if _host != null:
+		_host.visible = false
+	if _modal_host != null:
+		_modal_host.visible = false
+	# give the audio thread a moment of real time to let go of its streams
+	var until := Time.get_ticks_msec() + 120
+	while Time.get_ticks_msec() < until:
+		await get_tree().process_frame
+	UI.release()
+	get_tree().quit(exit_code)
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -349,17 +387,15 @@ func toast(text: String, secs: float = 1.8) -> void:
 	_toast.add_child(l)
 	_modal_host.add_child(_toast)
 	_toast.reset_size()
-	var bottom: float = safe_margins()["bottom"]
-	_toast.position = Vector2((viewport_size().x - _toast.size.x) * 0.5, viewport_size().y - bottom - _toast.size.y - 96.0)
+	var top: float = safe_margins()["top"]
+	_toast.position = Vector2((viewport_size().x - _toast.size.x) * 0.5, top + 84.0)
 	_toast.modulate.a = 0.0
-	var mine := _toast
-	var t := create_tween()
-	t.tween_property(mine, "modulate:a", 1.0, 0.15)
+	var t := _toast.create_tween()  # bound to the toast: it dies with it
+	t.set_pause_mode(Tween.TWEEN_PAUSE_PROCESS)
+	t.tween_property(_toast, "modulate:a", 1.0, 0.15)
 	t.tween_interval(secs)
-	t.tween_property(mine, "modulate:a", 0.0, 0.25)
-	t.tween_callback(func() -> void:
-		if is_instance_valid(mine):
-			mine.queue_free())
+	t.tween_property(_toast, "modulate:a", 0.0, 0.25)
+	t.tween_callback(_toast.queue_free)
 
 
 # ---- device helpers ------------------------------------------------------------------

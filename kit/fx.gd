@@ -55,9 +55,7 @@ static func slowmo(tree: SceneTree, scale: float = 0.35, real_secs: float = 0.5)
 		return
 	Engine.time_scale = scale
 	var timer := tree.create_timer(real_secs, true, false, true)  # ignores time scale
-	timer.timeout.connect(func() -> void:
-		if not tree.paused:
-			Engine.time_scale = 1.0)
+	timer.timeout.connect(func() -> void: Engine.time_scale = 1.0)
 
 
 ## Decaying shake offset for cameras/layers: call each frame with the time left.

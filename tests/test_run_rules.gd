@@ -204,6 +204,40 @@ func test_ledge_assist_and_wall_bounce() -> void:
 	eq(low.game_overs, 1, "exactly one game over")
 
 
+## Regression: diving onto the very lip of a roof used to sink the courier
+## through the corner of the building (found by the random-input stress test).
+func test_coming_down_on_a_roof_corner_never_sinks_into_the_building() -> void:
+	var t := SkyFixtures.tuning()
+	var r := float(t["body_radius"])
+	var world := SkyFixtures.flat_world()
+	var seg := world.get_segment(1)
+	var top := float(seg["y"])
+	var landed := 0
+	var missed := 0
+	for edge in ["left", "right"]:
+		var edge_x := float(seg["x0"]) if edge == "left" else float(seg["x1"])
+		var outward := -1.0 if edge == "left" else 1.0
+		for step_i in 29:
+			var out_by := -6.0 + float(step_i)  # centre from 6 px inside the edge to 22 px outside it
+			for speed in [Vector2(0, 300), Vector2(110, 950), Vector2(-110, 950), Vector2(40, 1400)]:
+				var sim := SkyFixtures.sim_near_edge(world)
+				sim.on_ground = false
+				sim.pos = Vector2(edge_x + outward * out_by, top - float(t["feet_offset"]) - 60.0)
+				sim.vel = speed
+				var ticks := SkyFixtures.step_until(sim, func() -> bool: return sim.on_ground or sim.dead or _inside_a_building(sim), 400)
+				var label := "%s corner, centre %.0f px out, velocity %s" % [edge, out_by, speed]
+				ge(ticks, 0, "%s: comes to rest" % label)
+				no(_inside_a_building(sim), "%s: never inside the building" % label)
+				if sim.on_ground:
+					landed += 1
+					eq(sim.roof_i, 1, "%s: stands on that roof" % label)
+				else:
+					missed += 1
+					eq(sim.death_reason, "street", "%s: a clean miss falls to the street" % label)
+	gt(float(landed), 40.0, "lip landings are forgiven (%d)" % landed)
+	gt(float(missed), 40.0, "clear misses still fall (%d)" % missed)
+
+
 func test_missed_roof_is_recoverable_with_a_grapple() -> void:
 	var world := SkyFixtures.flat_world()
 	var sim := SkyFixtures.sim_near_edge(world)
@@ -300,17 +334,17 @@ func test_random_input_stress_keeps_every_invariant() -> void:
 	var runs := 0
 	var deepest := 0
 	var seed_value := 0
-	while total_ticks < 30000 and runs < 400:
+	while total_ticks < 40000 and runs < 400:
 		seed_value += 1
 		runs += 1
 		rng.seed = seed_value * 7919
 		var world := GameData.make_world(1 + seed_value % 48, "hood_dusk" if seed_value % 2 == 0 else "hood_neon", seed_value % 5 == 0)
 		var sim := SkySim.new(t, world, 0)
 		var bot := Autopilot.new(sim, rng.randi_range(0, 10))
-		var chaos_levels: Array[float] = [0.02, 0.1, 0.5]
-		var chaos: float = chaos_levels[seed_value % 3]  # share of ticks with random input
+		var chaos_levels: Array[float] = [0.004, 0.02, 0.1, 0.5]
+		var chaos: float = chaos_levels[seed_value % 4]  # share of ticks with random input
 		var last_score := 0
-		for i in 3000:
+		for i in 4200:  # up to 70 s per run, so lightly disturbed runs reach the late-game content
 			if sim.dead:
 				break
 			var roll := rng.randf()
@@ -352,7 +386,7 @@ func test_random_input_stress_keeps_every_invariant() -> void:
 			fail("seed %d: event queue grew past its cap" % seed_value)
 		if world.window_size() > 12:
 			fail("seed %d: world window grew to %d" % [seed_value, world.window_size()])
-	ge(float(total_ticks), 30000.0, "stress simulated %d ticks over %d runs" % [total_ticks, runs])
+	ge(float(total_ticks), 40000.0, "stress simulated %d ticks over %d runs" % [total_ticks, runs])
 	gt(float(deaths), 5.0, "random play dies often enough to exercise failure paths (%d deaths)" % deaths)
 	gt(float(deepest), 20.0, "and some runs get deep into the city (deepest roof %d)" % deepest)
 

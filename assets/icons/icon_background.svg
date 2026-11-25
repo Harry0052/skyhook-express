@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024">
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#14213D"/>
+      <stop offset="0.5" stop-color="#2F3570"/>
+      <stop offset="0.8" stop-color="#8A5A84"/>
+      <stop offset="1" stop-color="#FFB45E"/>
+    </linearGradient>
+    <radialGradient id="sunglow" cx="0.5" cy="0.5" r="0.5">
+      <stop offset="0" stop-color="#FFB45E" stop-opacity="0.55"/>
+      <stop offset="1" stop-color="#FFB45E" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="hookglow" cx="0.5" cy="0.5" r="0.5">
+      <stop offset="0" stop-color="#4DD5FF" stop-opacity="0.6"/>
+      <stop offset="1" stop-color="#4DD5FF" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="1024" height="1024" fill="url(#sky)"/>
+  <circle cx="150" cy="130" r="7" fill="#F7F8FC" opacity="0.7"/>
+  <circle cx="820" cy="110" r="6" fill="#F7F8FC" opacity="0.6"/>
+  <circle cx="640" cy="210" r="5" fill="#F7F8FC" opacity="0.5"/>
+  <circle cx="930" cy="330" r="6" fill="#F7F8FC" opacity="0.5"/>
+  <circle cx="90" cy="420" r="5" fill="#F7F8FC" opacity="0.45"/>
+  <circle cx="700" cy="700" r="420" fill="url(#sunglow)"/>
+  <circle cx="700" cy="700" r="215" fill="#FFCB8E"/>
+  <circle cx="700" cy="700" r="186" fill="#FFDDB3"/>
+  <path d="M0 1024 V800 H96 V716 H206 V846 H300 V660 H330 V620 H400 V660 H430 V876 H540 V770 H668 V906 H760 V706 H884 V830 H1024 V1024 Z" fill="#1B2B50"/>
+  <g fill="#FFB45E">
+    <rect x="232" y="880" width="26" height="34"/><rect x="340" y="700" width="26" height="34"/>
+    <rect x="388" y="772" width="26" height="34"/><rect x="340" y="844" width="26" height="34"/>
+    <rect x="580" y="812" width="26" height="34"/><rect x="628" y="884" width="26" height="34"/>
+    <rect x="790" y="750" width="26" height="34"/><rect x="838" y="822" width="26" height="34"/>
+    <rect x="790" y="894" width="26" height="34"/><rect x="32" y="842" width="26" height="34"/>
+  </g>
+</svg>

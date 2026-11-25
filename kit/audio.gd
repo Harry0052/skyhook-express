@@ -41,6 +41,22 @@ func _ready() -> void:
 	apply_volumes()
 
 
+func _exit_tree() -> void:
+	shutdown()
+
+
+## Stops everything and drops the loaded streams (call before quitting).
+func shutdown() -> void:
+	_kill_fade()
+	_music_name = ""
+	_music.stop()
+	_music.stream = null
+	for p in _voices:
+		p.stop()
+		p.stream = null
+	_streams.clear()
+
+
 func has_sound(sound: String) -> bool:
 	return _streams.has(sound)
 

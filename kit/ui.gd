@@ -29,6 +29,13 @@ static func configure(palette: Dictionary, regular: Font, bold: Font, display: F
 	radius = corner_radius
 
 
+## Drops the font references (call before the engine quits, e.g. from test runners).
+static func release() -> void:
+	font = null
+	font_bold = null
+	font_display = null
+
+
 ## Builds a weight variation of a variable font (falls back to the base font).
 static func weight(base: Font, wght: int) -> Font:
 	if base == null:
@@ -205,5 +212,6 @@ static func scroll(child: Control) -> ScrollContainer:
 
 
 ## Full-screen container inset by the device safe area (+ optional padding).
-static func safe_area(pad: float = 16.0) -> SafeArea:
-	return SafeArea.new(pad)
+## Pass max_width for menu pages so they stay a comfortable width on tablets.
+static func safe_area(pad: float = 16.0, max_width: float = 0.0) -> SafeArea:
+	return SafeArea.new(pad, max_width)

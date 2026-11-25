@@ -45,8 +45,9 @@ func is_showing() -> bool:
 
 func _process(delta: float) -> void:
 	_time += delta
+	var before := _alpha
 	_alpha = move_toward(_alpha, _target_alpha, delta * 5.0)
-	if _alpha > 0.0 or _target_alpha > 0.0:
+	if _alpha > 0.0 or before > 0.0:  # one last redraw at zero, or a faint ghost of the bubble stays on screen
 		queue_redraw()
 
 

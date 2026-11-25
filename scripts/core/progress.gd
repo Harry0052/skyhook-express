@@ -23,9 +23,11 @@ const DEFAULTS := {
 	"session": {
 		"active": false, "run_id": 0, "seed": 1, "hood": "hood_dusk", "roof": 0, "score": 0,
 		"deliveries": 0, "chain": 0, "best_chain": 0, "carried": 0, "blocks": 0, "meters": 0,
+		"perfect_landings": 0, "perfect_releases": 0, "landings": 0,
 	},
 }
 const FREE_IDS: PackedStringArray = ["outfit_classic", "grapple_standard", "hood_dusk"]
+const SESSION_COUNTERS: PackedStringArray = ["roof", "score", "deliveries", "chain", "best_chain", "carried", "blocks", "meters", "perfect_landings", "perfect_releases", "landings"]
 const SLOT_LISTS := {"outfit": "outfits", "grapple": "grapples", "hood": "hoods"}
 
 
@@ -46,7 +48,7 @@ static func sanitize(d: Dictionary) -> void:
 		if find_item(id).is_empty() or not unlocked.has(id) or slot_of(id) != slot:
 			equipped[slot] = str((DEFAULTS["equipped"] as Dictionary)[slot])
 	var session: Dictionary = d["session"]
-	for key in ["roof", "score", "deliveries", "chain", "best_chain", "carried", "blocks", "meters", "run_id"]:
+	for key in SESSION_COUNTERS + PackedStringArray(["run_id"]):
 		session[key] = maxi(0, int(session[key]))
 	if bool(session["active"]) and int(session["run_id"]) <= int(d["last_banked_run_id"]):
 		session["active"] = false  # that run was already paid out
@@ -136,6 +138,7 @@ static func begin_run(d: Dictionary) -> int:
 	d["session"] = {
 		"active": true, "run_id": run_id, "seed": seed_for_run(run_id), "hood": hood, "roof": 0, "score": 0,
 		"deliveries": 0, "chain": 0, "best_chain": 0, "carried": 0, "blocks": 0, "meters": 0,
+		"perfect_landings": 0, "perfect_releases": 0, "landings": 0,
 	}
 	return run_id
 
@@ -145,7 +148,7 @@ static func checkpoint(d: Dictionary, run_id: int, cp: Dictionary) -> void:
 	var session: Dictionary = d["session"]
 	if not bool(session["active"]) or int(session["run_id"]) != run_id:
 		return
-	for key in ["roof", "score", "deliveries", "chain", "best_chain", "carried", "blocks", "meters"]:
+	for key in SESSION_COUNTERS:
 		session[key] = int(cp.get(key, session[key]))
 
 

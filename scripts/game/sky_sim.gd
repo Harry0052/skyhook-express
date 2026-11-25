@@ -371,6 +371,13 @@ func resolve_move(p0: Vector2, p1: Vector2, v: Vector2, at_time: float, near_roo
 					hit = Hit.LAND
 					hit_roof = j
 					return hit
+				# Coming down on the very lip, with only part of the body over the roof:
+				# scramble up. (Without this the body sank through the corner of the building.)
+				if xc + _radius > rx0 and xc - _radius < rx1:
+					hit_pos = Vector2(rx0 + 8.0 if xc < rx0 else rx1 - 8.0, ry - _feet)
+					hit = Hit.LEDGE
+					hit_roof = j
+					return hit
 			# left wall (flying right into the building face)
 			if p0.x + _radius <= rx0 and p1.x + _radius > rx0:
 				var sw := (rx0 - (p0.x + _radius)) / maxf(0.0001, p1.x - p0.x)
@@ -472,7 +479,7 @@ func _attach(a: Dictionary) -> void:
 	press_armed = false
 	attaches += 1
 	lit = {}
-	_emit("attach", {"anchor": int(a["id"]), "kind": str(a["type"])})
+	_emit("attach", {"anchor": int(a["id"]), "kind": str(a["type"]), "at": anchor_pos(a)})
 
 
 func _detach() -> void:
@@ -666,8 +673,12 @@ func apply_checkpoint(cp: Dictionary) -> void:
 	best_chain = maxi(chain, int(cp.get("best_chain", 0)))
 	carried = clampi(int(cp.get("carried", 0)), 0, int(t["carry_max"]))
 	blocks_cleared = int(cp.get("blocks", 0))
+	perfect_landings = int(cp.get("perfect_landings", 0))
+	perfect_releases = int(cp.get("perfect_releases", 0))
+	landings = int(cp.get("landings", 0))
 
 
 func checkpoint() -> Dictionary:
 	return {"roof": roof_i, "score": score, "deliveries": deliveries, "chain": chain, "best_chain": best_chain,
-		"carried": carried, "blocks": blocks_cleared, "meters": meters}
+		"carried": carried, "blocks": blocks_cleared, "meters": meters,
+		"perfect_landings": perfect_landings, "perfect_releases": perfect_releases, "landings": landings}

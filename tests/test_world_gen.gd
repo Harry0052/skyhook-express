@@ -97,6 +97,35 @@ func test_reach_table_is_monotonic() -> void:
 			gt(float(reach["boost"][s][d]), float(reach["fixed"][s][d]) + 40.0, "boost anchors fling further than fixed ones")
 
 
+func test_authored_chunks_follow_the_content_rules() -> void:
+	GameData.ensure_loaded()
+	var chunks: Dictionary = GameData.chunks["chunks"]
+	eq(chunks.size(), 3, "three authored skyline chunks")
+	var kinds := {}
+	var hazards := {}
+	var rings := {}
+	for id in chunks:
+		var slots: Array = chunks[id]["slots"]
+		eq(slots.size(), 8, "%s has eight rooftops" % id)
+		var dy_sum := 0.0
+		for slot in slots:
+			dy_sum += float(slot["dy"])
+			kinds[slot["anchor"]] = true
+			hazards[slot["hazard"]] = true
+			rings[slot["ring"]] = true
+			ge(float(slot["dy"]), -float(SkyFixtures.tuning()["max_climb"]), "%s: climbs stay within swing reach" % id)
+			# two independent moving parts in one gap proved unfair in the seed sweep
+			no(str(slot["anchor"]) == "mover" and str(slot["hazard"]) == "drone", "%s: a moving anchor is never paired with a drone" % id)
+			no(str(slot["hazard"]) == "billboard" and str(slot["ring"]) == "high", "%s: a billboard never blocks a high ring" % id)
+		near(dy_sum, 0.0, 0.001, "%s: heights sum to zero so the skyline never drifts" % id)
+	for kind in ["fixed", "mover", "boost"]:
+		ok(kinds.has(kind), "anchor type '%s' is used" % kind)
+	for hazard in ["billboard", "drone"]:
+		ok(hazards.has(hazard), "hazard type '%s' is used" % hazard)
+	for ring in ["low", "mid", "high"]:
+		ok(rings.has(ring), "delivery ring position '%s' is used" % ring)
+
+
 func test_every_gap_is_crossable_dusk_with_tutorial() -> void:
 	_verify_city(1, "hood_dusk", true)
 

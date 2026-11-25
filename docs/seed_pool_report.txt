@@ -1,0 +1,116 @@
+Skyhook Express - seed pool fairness sweep
+Godot 4.7.2-stable (official), 2026-11-24T23:02:49
+Minimum accepted window: 7 ticks (117 ms)
+
+SEED POOL: 11523 gaps checked across 96 cities, 0 failed, tightest release window 7 ticks (117 ms), 624 s
+
+Worst-phase release window per gap:
+   5- 9 ticks: 1155 gaps
+  10-14 ticks: 2659 gaps
+  15-19 ticks: 1320 gaps
+  20-24 ticks: 249 gaps
+  25-29 ticks: 598 gaps
+  30-34 ticks: 848 gaps
+  35-39 ticks: 2318 gaps
+  40-44 ticks: 2033 gaps
+  45-49+ ticks: 340 gaps
+
+hood_dusk  seed  1: 120 gaps, tightest window  7 ticks, OK
+hood_dusk  seed  2: 120 gaps, tightest window  7 ticks, OK
+hood_dusk  seed  3: 120 gaps, tightest window  7 ticks, OK
+hood_dusk  seed  4: 120 gaps, tightest window  7 ticks, OK
+hood_dusk  seed  5: 120 gaps, tightest window  7 ticks, OK
+hood_dusk  seed  6: 120 gaps, tightest window  8 ticks, OK
+hood_dusk  seed  7: 120 gaps, tightest window  7 ticks, OK
+hood_dusk  seed  8: 120 gaps, tightest window  7 ticks, OK
+hood_dusk  seed  9: 120 gaps, tightest window  7 ticks, OK
+hood_dusk  seed 10: 120 gaps, tightest window  7 ticks, OK
+hood_dusk  seed 11: 120 gaps, tightest window  7 ticks, OK
+hood_dusk  seed 12: 120 gaps, tightest window  7 ticks, OK
+hood_dusk  seed 13: 120 gaps, tightest window  7 ticks, OK
+hood_dusk  seed 14: 120 gaps, tightest window  7 ticks, OK
+hood_dusk  seed 15: 120 gaps, tightest window  7 ticks, OK
+hood_dusk  seed 16: 120 gaps, tightest window  7 ticks, OK
+hood_dusk  seed 17: 120 gaps, tightest window  7 ticks, OK
+hood_dusk  seed 18: 120 gaps, tightest window  7 ticks, OK
+hood_dusk  seed 19: 120 gaps, tightest window  7 ticks, OK
+hood_dusk  seed 20: 120 gaps, tightest window  7 ticks, OK
+hood_dusk  seed 21: 120 gaps, tightest window  7 ticks, OK
+hood_dusk  seed 22: 120 gaps, tightest window  7 ticks, OK
+hood_dusk  seed 23: 120 gaps, tightest window  7 ticks, OK
+hood_dusk  seed 24: 120 gaps, tightest window  7 ticks, OK
+hood_dusk  seed 25: 120 gaps, tightest window  8 ticks, OK
+hood_dusk  seed 26: 120 gaps, tightest window  7 ticks, OK
+hood_dusk  seed 27: 120 gaps, tightest window  7 ticks, OK
+hood_dusk  seed 28: 120 gaps, tightest window  7 ticks, OK
+hood_dusk  seed 29: 120 gaps, tightest window  7 ticks, OK
+hood_dusk  seed 30: 120 gaps, tightest window  7 ticks, OK
+hood_dusk  seed 31: 120 gaps, tightest window  7 ticks, OK
+hood_dusk  seed 32: 120 gaps, tightest window  7 ticks, OK
+hood_dusk  seed 33: 120 gaps, tightest window  7 ticks, OK
+hood_dusk  seed 34: 120 gaps, tightest window  7 ticks, OK
+hood_dusk  seed 35: 120 gaps, tightest window  7 ticks, OK
+hood_dusk  seed 36: 120 gaps, tightest window  7 ticks, OK
+hood_dusk  seed 37: 120 gaps, tightest window  7 ticks, OK
+hood_dusk  seed 38: 120 gaps, tightest window  7 ticks, OK
+hood_dusk  seed 39: 120 gaps, tightest window  7 ticks, OK
+hood_dusk  seed 40: 120 gaps, tightest window  7 ticks, OK
+hood_dusk  seed 41: 120 gaps, tightest window  7 ticks, OK
+hood_dusk  seed 42: 120 gaps, tightest window  7 ticks, OK
+hood_dusk  seed 43: 120 gaps, tightest window  7 ticks, OK
+hood_dusk  seed 44: 120 gaps, tightest window  7 ticks, OK
+hood_dusk  seed 45: 120 gaps, tightest window  7 ticks, OK
+hood_dusk  seed 46: 120 gaps, tightest window  7 ticks, OK
+hood_dusk  seed 47: 120 gaps, tightest window  7 ticks, OK
+hood_dusk  seed 48: 120 gaps, tightest window  7 ticks, OK
+hood_neon  seed  1: 120 gaps, tightest window  7 ticks, OK
+hood_neon  seed  2: 120 gaps, tightest window  7 ticks, OK
+hood_neon  seed  3: 120 gaps, tightest window  7 ticks, OK
+hood_neon  seed  4: 120 gaps, tightest window  7 ticks, OK
+hood_neon  seed  5: 120 gaps, tightest window  7 ticks, OK
+hood_neon  seed  6: 120 gaps, tightest window  7 ticks, OK
+hood_neon  seed  7: 120 gaps, tightest window  7 ticks, OK
+hood_neon  seed  8: 120 gaps, tightest window  7 ticks, OK
+hood_neon  seed  9: 120 gaps, tightest window  7 ticks, OK
+hood_neon  seed 10: 120 gaps, tightest window  7 ticks, OK
+hood_neon  seed 11: 120 gaps, tightest window  7 ticks, OK
+hood_neon  seed 12: 120 gaps, tightest window  7 ticks, OK
+hood_neon  seed 13: 120 gaps, tightest window  7 ticks, OK
+hood_neon  seed 14: 120 gaps, tightest window  7 ticks, OK
+hood_neon  seed 15: 120 gaps, tightest window  7 ticks, OK
+hood_neon  seed 16: 120 gaps, tightest window  7 ticks, OK
+hood_neon  seed 17: 120 gaps, tightest window  7 ticks, OK
+hood_neon  seed 18: 120 gaps, tightest window  7 ticks, OK
+hood_neon  seed 19: 120 gaps, tightest window  7 ticks, OK
+hood_neon  seed 20: 120 gaps, tightest window  7 ticks, OK
+hood_neon  seed 21: 120 gaps, tightest window  7 ticks, OK
+hood_neon  seed 22: 120 gaps, tightest window  7 ticks, OK
+hood_neon  seed 23: 120 gaps, tightest window  7 ticks, OK
+hood_neon  seed 24: 120 gaps, tightest window  7 ticks, OK
+hood_neon  seed 25: 120 gaps, tightest window  7 ticks, OK
+hood_neon  seed 26: 120 gaps, tightest window  7 ticks, OK
+hood_neon  seed 27: 120 gaps, tightest window  7 ticks, OK
+hood_neon  seed 28: 120 gaps, tightest window  7 ticks, OK
+hood_neon  seed 29: 120 gaps, tightest window  7 ticks, OK
+hood_neon  seed 30: 120 gaps, tightest window  7 ticks, OK
+hood_neon  seed 31: 120 gaps, tightest window  7 ticks, OK
+hood_neon  seed 32: 120 gaps, tightest window  7 ticks, OK
+hood_neon  seed 33: 120 gaps, tightest window  7 ticks, OK
+hood_neon  seed 34: 120 gaps, tightest window  7 ticks, OK
+hood_neon  seed 35: 120 gaps, tightest window  7 ticks, OK
+hood_neon  seed 36: 120 gaps, tightest window  7 ticks, OK
+hood_neon  seed 37: 120 gaps, tightest window  7 ticks, OK
+hood_neon  seed 38: 120 gaps, tightest window  7 ticks, OK
+hood_neon  seed 39: 120 gaps, tightest window  7 ticks, OK
+hood_neon  seed 40: 120 gaps, tightest window  7 ticks, OK
+hood_neon  seed 41: 120 gaps, tightest window  7 ticks, OK
+hood_neon  seed 42: 120 gaps, tightest window  7 ticks, OK
+hood_neon  seed 43: 120 gaps, tightest window  7 ticks, OK
+hood_neon  seed 44: 120 gaps, tightest window  7 ticks, OK
+hood_neon  seed 45: 120 gaps, tightest window  7 ticks, OK
+hood_neon  seed 46: 120 gaps, tightest window  7 ticks, OK
+hood_neon  seed 47: 120 gaps, tightest window  7 ticks, OK
+hood_neon  seed 48: 120 gaps, tightest window  7 ticks, OK
+tutorial gap 0: window 46 ticks, perfect true, ring true
+tutorial gap 1: window 45 ticks, perfect true, ring true
+tutorial gap 2: window 45 ticks, perfect true, ring true

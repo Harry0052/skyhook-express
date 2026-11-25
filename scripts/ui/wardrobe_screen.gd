@@ -21,7 +21,7 @@ func _enter() -> void:
 	shade.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(shade)
 
-	var safe := UI.safe_area(16.0)
+	var safe := UI.safe_area(16.0, 560.0)
 	add_child(safe)
 	var col := UI.vbox(12)
 	safe.add_child(col)

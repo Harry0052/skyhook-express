@@ -1,0 +1,4 @@
+Evidence collected: 2026-11-24 23:50 UTC
+Engine: 4.7.2.stable.official.ed1daf0bf
+Renderer for play-tests: OpenGL Compatibility on Mesa llvmpipe (software), virtual display
+== overall: ALL CHECKS PASSED

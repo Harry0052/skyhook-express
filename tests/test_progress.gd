@@ -78,6 +78,7 @@ func test_interrupted_run_can_resume_from_its_checkpoint() -> void:
 	eq(back.sim.score, saved_score, "score restored")
 	eq(back.sim.deliveries, 2, "deliveries restored")
 	eq(back.sim.carried, 1, "carried parcels restored")
+	eq(back.sim.perfect_landings, run.sim.perfect_landings, "perfect-landing count restored (shown on the result screen)")
 	near(float(back.sim.meters), float(saved_meters), 8.0, "distance restored (to the start of the roof)")
 	ok(back.sim.on_ground and not back.sim.dead, "courier is standing on the roof")
 	# the resumed city is the same city: the same roof geometry

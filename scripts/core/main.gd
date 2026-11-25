@@ -40,9 +40,9 @@ func _pause_modal() -> KitModal:
 	m.add_action("New run", "secondary", func() -> void:
 		var sure: bool = await App.confirm("Start a new run?", "This run ends here. Stamps for parcels you already delivered are kept.", "New run", "Keep playing")
 		if sure and App.current != null and App.current.has_method("restart"):
-			App.current.call("restart"), "retry")
+			App.current.call("restart"), "retry", "PauseNewRun")
 	m.add_action("Settings", "secondary", func() -> void: Panels.open_settings(), "gear")
 	m.add_action("Save & go home", "ghost", func() -> void:
 		if App.current != null and App.current.has_method("leave_to_home"):
-			App.current.call("leave_to_home"), "home")
+			App.current.call("leave_to_home"), "home", "PauseHome")
 	return m

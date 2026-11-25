@@ -109,5 +109,5 @@ static func draw(ci: CanvasItem, pos: Vector2, outfit: Dictionary, pose: String,
 
 
 ## Where the rope leaves the courier's hand, in the same space as `pos`.
-static func hand_point(pos: Vector2, aim: Vector2) -> Vector2:
-	return pos + Vector2(0.5, -6) + aim.normalized() * 12.0
+static func hand_point(pos: Vector2, aim: Vector2, scale: float = 1.0) -> Vector2:
+	return pos + (Vector2(0.5, -6) + aim.normalized() * 12.0) * scale

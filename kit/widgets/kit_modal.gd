@@ -86,10 +86,10 @@ func add_button(text: String, kind: String = "primary", id: String = "", on_pres
 	return b
 
 
-## Adds a button that does NOT close the modal.
-func add_action(text: String, kind: String, on_press: Callable, icon: String = "") -> KitButton:
+## Adds a button that does NOT close the modal. `id` names the node (<Id>Button).
+func add_action(text: String, kind: String, on_press: Callable, icon: String = "", id: String = "") -> KitButton:
 	var b := UI.button(text, kind, icon)
-	b.name = text.to_pascal_case() + "Button"
+	b.name = (id if not id.is_empty() else text).to_pascal_case() + "Button"
 	b.pressed.connect(on_press)
 	buttons.add_child(b)
 	_layout.call_deferred()
@@ -102,7 +102,12 @@ func close(p_result: String = "dismiss") -> void:
 	_closing = true
 	result = p_result
 	closed.emit(p_result)
-	mouse_filter = Control.MOUSE_FILTER_IGNORE
+	# A closing dialog must not react any more (e.g. to a fast double tap):
+	# an invisible shield on top swallows input until it is gone.
+	var shield := Control.new()
+	shield.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	shield.mouse_filter = Control.MOUSE_FILTER_STOP
+	add_child(shield)
 	_dim.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	var t := create_tween()
 	t.set_pause_mode(Tween.TWEEN_PAUSE_PROCESS)

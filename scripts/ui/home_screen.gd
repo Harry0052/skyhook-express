@@ -21,7 +21,7 @@ func _enter() -> void:
 	_vignette.draw.connect(_draw_vignette)
 	add_child(_vignette)
 
-	var safe := UI.safe_area(20.0)
+	var safe := UI.safe_area(20.0, 520.0)
 	add_child(safe)
 	var col := UI.vbox(10)
 	safe.add_child(col)
@@ -130,7 +130,7 @@ func _draw_vignette() -> void:
 	var body := pivot + dir * length
 	var outfit := Progress.equipped_item(Save.data, "outfit")
 	var vel := Vector2(cos(swing), -sin(swing)) * (cos(_time * 1.9) * 420.0)
-	var hand := CourierArt.hand_point(body, -dir)
+	var hand := CourierArt.hand_point(body, -dir, 2.1)
 	Draw.glow(_vignette, pivot, 40.0, Draw.alpha(Pal.CYAN, 0.4), 18)
 	_vignette.draw_line(hand, pivot, CourierArt.OUTLINE, 7.0, true)
 	_vignette.draw_line(hand, pivot, Pal.SNOW, 4.0, true)
