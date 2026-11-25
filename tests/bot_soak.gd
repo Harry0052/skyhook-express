@@ -25,7 +25,18 @@ func run() -> void:
 	var worst_stall := 0
 	await wait_state("HOME")
 
+	var skipped_tutorial := false
 	while Engine.get_process_frames() - start_frame < frames_total:
+		# Random input may never finish a tutorial. From half-time on, mark it
+		# complete so the rest of the soak hammers real runs and result screens.
+		if not skipped_tutorial and Engine.get_process_frames() - start_frame >= frames_total / 2:
+			skipped_tutorial = true
+			if not bool(Save.data.get("tutorial_complete", true)):
+				Save.data["tutorial_complete"] = true
+				Save.commit()
+			get_tree().paused = false
+			App.go(str(App.cfg("first", "home")))
+			await wait(0.6)
 		var roll := rng.randf()
 		var thumb := Vector2(rng.randf_range(40.0, vp.x - 40.0), rng.randf_range(vp.y * 0.45, vp.y - 60.0))
 		if roll < 0.3:
@@ -98,6 +109,7 @@ func run() -> void:
 	step("runs started: %d | observed dead frames: %d | navigations: %d | longest stall: %.1f s" % [runs.size(), deaths, App.nav_count, worst_stall / 60.0])
 	expect(elapsed_min >= minutes - 0.1 or not failures.is_empty(), "soak reached its full duration")
 	expect(screens.size() >= 3, "soak visited at least three different screens")
+	expect(states.has("PLAYING"), "soak got past the tutorial into real play")
 	expect(runs.size() >= 3 or runs.is_empty(), "soak played several runs")
 	# leave any open dialog / pause so shutdown is clean
 	get_tree().paused = false

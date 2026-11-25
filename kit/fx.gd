@@ -41,7 +41,14 @@ static func float_text(parent: Node, pos: Vector2, text: String, color: Color, s
 	l.z_index = 50
 	parent.add_child(l)
 	l.reset_size()
+	# never wider than the screen: long banners shrink to fit narrow phones and larger text
+	var room := App.viewport_size().x - 24.0
+	if l.size.x > room and room > 40.0:
+		l.add_theme_font_size_override("font_size", maxi(11, int(floor(float(l.get_theme_font_size("font_size")) * room / l.size.x))))
+		l.reset_size()
 	l.position = pos - l.size * 0.5
+	if parent is Control and (parent as Control).global_position.length() < 1.0:
+		l.position.x = clampf(l.position.x, 8.0, maxf(8.0, App.viewport_size().x - l.size.x - 8.0))
 	var t := l.create_tween()
 	var secs := 0.5 if App.reduced_motion() else 0.8
 	t.tween_property(l, "position:y", l.position.y - (0.0 if App.reduced_motion() else rise), secs).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)

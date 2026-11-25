@@ -22,6 +22,7 @@ run_x() { if [ -n "${DISPLAY:-}" ]; then "$@"; else xvfb-run -a -s "-screen 0 20
 	echo "Evidence collected: $(date -u '+%Y-%m-%d %H:%M UTC')"
 	echo "Engine: $("$GODOT" --version)"
 	echo "Renderer for play-tests: OpenGL Compatibility on Mesa llvmpipe (software), virtual display"
+	echo "Simulated notch insets ($SAFE: top,bottom,left,right) applied to the $(echo $SIZES | cut -d' ' -f1) play-through"
 } > "$EV/environment.txt"
 
 "$GODOT" --headless --path . --import --audio-driver Dummy > "$TMP/import.log" 2>&1
