@@ -101,6 +101,35 @@ func test_reset_progress_clears_progress_but_keeps_settings() -> void:
 	_done()
 
 
+func test_flush_saves_every_change_even_without_commit() -> void:
+	_boot()
+	var defaults: Dictionary = Save.store.defaults
+	Save.data["tutorial_complete"] = true
+	Save.commit()
+	ok(Save.flush(), "a committed change is written")
+	# results are banked straight into Save.data when a run ends: flush() must write them
+	# whether or not commit() was called, or closing the app on the result screen would lose them
+	(Save.data["unlocked_content_ids"] as Array).append("earned_at_the_last_second")
+	ok(Save.flush(), "flush succeeds")
+	var reread := SaveStore.new(Save.store.path, defaults, Progress.SAVE_VERSION)
+	reread.load_data()
+	ok((reread.data["unlocked_content_ids"] as Array).has("earned_at_the_last_second"), "a change made without commit() is on disk after flush()")
+	ok(bool(reread.data["tutorial_complete"]), "next to what was saved before")
+	# the same when the app is sent to the background
+	(Save.data["completed_level_ids"] as Array).append("finished_just_now")
+	Save.notification(Node.NOTIFICATION_APPLICATION_PAUSED)
+	reread = SaveStore.new(Save.store.path, defaults, Progress.SAVE_VERSION)
+	reread.load_data()
+	ok((reread.data["completed_level_ids"] as Array).has("finished_just_now"), "going to the background saves an uncommitted change too")
+	# and a settings change
+	(Save.data["settings"] as Dictionary)["music"] = 0.33
+	ok(Save.flush(), "flush succeeds again")
+	reread = SaveStore.new(Save.store.path, defaults, Progress.SAVE_VERSION)
+	reread.load_data()
+	near(float(reread.data["settings"]["music"]), 0.33, 0.0001, "nested changes are noticed as well")
+	_done()
+
+
 func test_game_needs_no_network() -> void:
 	# no script may talk to the network...
 	var banned: PackedStringArray = ["HTTPRequest", "HTTPClient", "WebSocketPeer", "StreamPeerTCP", "PacketPeerUDP", "TCPServer", "UDPServer",

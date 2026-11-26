@@ -24,7 +24,7 @@
 		{"case": "Cold start", "tests": ["test_flow.gd::test_full_screen_flow_and_state_machine"], "bot": ["home shows a PLAY button"]},
 		{"case": "First tutorial", "bot": ["first run starts in TUTORIAL state", "tutorial hands over to PLAYING", "tutorial completion is saved"]},
 		{"case": "Interruption / phone call", "how": "Simulated: the OS 'application paused' notification is sent mid-run. A real call needs a device.", "bot": ["backgrounding the app pauses the run"]},
-		{"case": "App background then resume", "bot": ["backgrounding the app pauses the run", "save is flushed on background"], "tests": ["test_flow.gd::test_full_screen_flow_and_state_machine"]},
+		{"case": "App background then resume", "bot": ["backgrounding the app pauses the run", "save is flushed on background"], "tests": ["test_kit.gd::test_flush_saves_every_change_even_without_commit", "test_flow.gd::test_full_screen_flow_and_state_machine"]},
 		{"case": "Rapid double tapping", "how": "A second press while already holding, and presses in the air, must not re-grab or lock the controls.", "tests": ["test_grapple.gd::test_t01_hold_while_anchor_lit_attaches_only_once", "test_grapple.gd::test_t03_missing_an_anchor_does_not_lock_controls", "test_run_rules.gd::test_random_input_stress_keeps_every_invariant"], "soak": true},
 		{"case": "Swipe off-screen", "how": "The soak drags touches past the bottom edge of the screen; the dive gesture is checked with a real drag.", "soak": true, "bot": ["swipe down triggers the dive"]},
 		{"case": "Orientation / aspect mismatch", "how": "Portrait is locked in the project settings; layouts are checked from 9:16 phones to a 3:4 tablet. Rotating a real device is in the manual plan.", "sizes": 4},

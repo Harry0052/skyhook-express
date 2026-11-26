@@ -25,12 +25,18 @@ func run() -> void:
 	var worst_stall := 0
 	await wait_state("HOME")
 
-	var skipped_tutorial := false
+	var half_time := false
+	var last_skip := -100000
 	while Engine.get_process_frames() - start_frame < frames_total:
-		# Random input may never finish a tutorial. From half-time on, mark it
-		# complete so the rest of the soak hammers real runs and result screens.
-		if not skipped_tutorial and Engine.get_process_frames() - start_frame >= frames_total / 2:
-			skipped_tutorial = true
+		# Random input may never finish a tutorial, and it can switch one back on
+		# ("How to play", "Reset progress"). The first half of the soak hammers the
+		# tutorial; from half-time on, whenever a run is still in the tutorial it is
+		# marked complete and the game restarts from its first screen, so the second
+		# half hammers real runs and result screens.
+		var now_frame := Engine.get_process_frames()
+		if now_frame - start_frame >= frames_total / 2 and (not half_time or (App.state == "TUTORIAL" and now_frame - last_skip > 60 * 20)):
+			half_time = true
+			last_skip = now_frame
 			if not bool(Save.data.get("tutorial_complete", true)):
 				Save.data["tutorial_complete"] = true
 				Save.commit()

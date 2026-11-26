@@ -4,6 +4,8 @@ extends Node
 ## Wraps a SaveStore. Call `Save.setup(defaults)` once at boot, mutate
 ## `Save.data`, then `Save.commit()` (debounced) or `Save.flush()` (immediate).
 ## The file is also flushed whenever the app is paused, loses focus or closes.
+## flush() compares the data with what was last written, so a change is saved
+## even if nobody called commit() for it.
 
 signal settings_changed(key: String)
 signal progress_reset
@@ -30,6 +32,7 @@ var data: Dictionary:
 var path_override: String = ""
 
 var _dirty: bool = false
+var _written: String = ""  ## the data as it was last read from or written to the file
 var _countdown: float = 0.0
 var _game_sanitize: Callable = Callable()
 
@@ -58,6 +61,8 @@ func setup(game_defaults: Dictionary, version: int = 1, migrate: Callable = Call
 	if status in [SaveStore.STATUS_REPAIRED, SaveStore.STATUS_BACKUP, SaveStore.STATUS_RESET]:
 		push_warning("Save: load status '%s' (repaired: %s)" % [status, ", ".join(store.repaired_fields)])
 		store.save_data()
+	_dirty = false
+	_written = JSON.stringify(store.data)
 	return status
 
 
@@ -108,12 +113,17 @@ func commit() -> void:
 	_countdown = DEBOUNCE_SEC
 
 
-## Writes right now if anything changed. Safe to call at any time.
+## Writes right now if anything changed since the last write - whether or not
+## commit() was called for it. Safe to call at any time.
 func flush() -> bool:
-	if not _dirty:
+	var now := JSON.stringify(store.data)
+	if not _dirty and now == _written:
 		return true
 	_dirty = false
-	return store.save_data()
+	var ok := store.save_data()
+	if ok:
+		_written = now
+	return ok
 
 
 ## Wipes progress but keeps the player's settings.
@@ -136,7 +146,7 @@ func _notification(what: int) -> void:
 		NOTIFICATION_APPLICATION_PAUSED, NOTIFICATION_APPLICATION_FOCUS_OUT, NOTIFICATION_WM_CLOSE_REQUEST, NOTIFICATION_WM_GO_BACK_REQUEST:
 			flush()
 		NOTIFICATION_PREDELETE:
-			if store != null and _dirty:
+			if store != null and (_dirty or JSON.stringify(store.data) != _written):
 				store.save_data()
 
 

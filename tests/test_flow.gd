@@ -78,6 +78,9 @@ func test_full_screen_flow_and_state_machine() -> void:
 	eq(App.state_log.count("PLAYING>RESULTS"), 1, "exactly one PLAYING>RESULTS transition")
 	eq(sim.game_overs, 1, "exactly one game over")
 	eq(int(Save.data["total_runs"]), 1, "the run was banked once")
+	var on_disk := SaveStore.new(Save.path_override, Save.store.defaults, Progress.SAVE_VERSION)
+	on_disk.load_data()
+	eq(int(on_disk.data["total_runs"]), 1, "and the finished run is already in the save file on disk: closing the app on the result screen loses nothing")
 	no(bool(Save.data["session"]["active"]), "no session is left open after a finished run")
 
 	# retry: a clean new run
