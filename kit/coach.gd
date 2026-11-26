@@ -9,6 +9,10 @@ var gesture: String = "tap"
 var anchor: Vector2 = Vector2.ZERO
 ## Where the bubble sits relative to the anchor ("above" or "below").
 var side: String = "above"
+## Widest the text may run before it wraps, text size, and the room kept clear at the bottom of the screen.
+var max_width: float = 300.0
+var font_size: float = 18.0
+var margin_bottom: float = 16.0
 
 var _time: float = 0.0
 var _alpha: float = 0.0
@@ -55,8 +59,8 @@ func _draw() -> void:
 	if _alpha <= 0.01 or text.is_empty():
 		return
 	var font: Font = UI.font_bold
-	var fsize := UI.fs(18)
-	var max_w := minf(size.x - 48.0, 300.0)
+	var fsize := UI.fs(font_size)
+	var max_w := minf(size.x - 48.0, max_width)
 	var lines := _wrap(font, fsize, max_w)
 	var line_h := font.get_height(fsize)
 	var text_w := 0.0
@@ -66,7 +70,7 @@ func _draw() -> void:
 	var bob := 0.0 if App.reduced_motion() else sin(_time * 3.0) * 3.0
 	var y := anchor.y - 96.0 - box.y + bob if side == "above" else anchor.y + 96.0 + bob
 	var x := clampf(anchor.x - box.x * 0.5, 16.0, size.x - box.x - 16.0)
-	var rect := Rect2(Vector2(x, clampf(y, 16.0, size.y - box.y - 16.0)), box)
+	var rect := Rect2(Vector2(x, clampf(y, 16.0, size.y - box.y - margin_bottom)), box)
 	var bg: Color = Draw.alpha(UI.pal["text"], 0.96 * _alpha)
 	var fg: Color = Draw.alpha(UI.pal["bg"], _alpha)
 	Draw.shadow(self, rect, 16.0, Vector2(0, 4), 8.0, 0.25 * _alpha)

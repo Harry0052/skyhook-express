@@ -77,6 +77,49 @@ static func title(text: String, size: float = 40.0, color: Variant = null) -> La
 	return l
 
 
+## Makes a one-line label shrink its font instead of widening its parent. Headings and big numbers
+## are the first things to overflow with "Larger text" on a narrow phone; a fitted label never asks
+## for more width than it is given (so in an HBox it needs SIZE_EXPAND_FILL or a minimum width).
+## After changing the text of a fitted label, call UI.refit(label).
+static func fit(l: Label, min_px: int = 14) -> Label:
+	var base_px := l.get_theme_font_size("font_size")
+	l.clip_text = true
+	l.text_overrun_behavior = TextServer.OVERRUN_NO_TRIMMING
+	var refit_fn := func() -> void:
+		var f := l.get_theme_font("font")
+		if f == null or l.size.x <= 1.0:
+			return
+		var need := f.get_string_size(l.text, HORIZONTAL_ALIGNMENT_LEFT, -1, base_px).x + float(l.get_theme_constant("outline_size")) + 2.0
+		var px := base_px if need <= l.size.x else maxi(min_px, int(floor(float(base_px) * l.size.x / need)))
+		if px != l.get_theme_font_size("font_size"):
+			l.add_theme_font_size_override("font_size", px)
+	l.resized.connect(refit_fn)
+	l.set_meta("refit", refit_fn)
+	return l
+
+
+static func refit(l: Label) -> void:
+	if l != null and l.has_meta("refit"):
+		(l.get_meta("refit") as Callable).call()
+
+
+## Fonts with tall line boxes (Baloo 2, Lilita One) make big one-line labels far taller than their
+## glyphs. This keeps the text where it is but lets the layout count only `keep` of the label's height,
+## so a title or a big number does not push the buttons off a small screen. Returns the box to add.
+static func snug(l: Label, keep: float = 0.65) -> Control:
+	var box := Control.new()
+	box.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	# from the font itself: a label that is not in the tree yet does not know its real height
+	var font := l.get_theme_font("font")
+	var px := l.get_theme_font_size("font_size")
+	var line := font.get_height(px) if font != null else float(px) * 1.4
+	box.custom_minimum_size = Vector2(0.0, line * clampf(keep, 0.2, 1.0))
+	box.add_child(l)
+	l.set_anchors_and_offsets_preset(Control.PRESET_HCENTER_WIDE)
+	l.grow_vertical = Control.GROW_DIRECTION_BOTH
+	return box
+
+
 ## Wrapping paragraph text.
 static func body(text: String, size: float = 17.0, color: Variant = null, align: int = HORIZONTAL_ALIGNMENT_CENTER) -> Label:
 	var l := label(text, size, color if color != null else pal["text_dim"], false, align)
@@ -209,6 +252,26 @@ static func scroll(child: Control) -> ScrollContainer:
 	child.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	s.add_child(child)
 	return s
+
+
+## A page for summaries and menus that must always fit: the body is centred and scrolls when a
+## small screen (or "Larger text") cannot show all of it, while the actions stay pinned at the
+## bottom, on screen and under the thumb. Returns {"body": VBoxContainer, "actions": VBoxContainer}.
+static func scroll_page(parent: Control, separation: float = 10.0) -> Dictionary:
+	var page := vbox(separation)
+	page.name = "Page"
+	parent.add_child(page)
+	var body := vbox(separation)
+	body.name = "Body"
+	body.alignment = BoxContainer.ALIGNMENT_CENTER
+	body.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	var list := scroll(body)
+	list.name = "BodyScroll"
+	page.add_child(list)
+	var actions := vbox(separation)
+	actions.name = "Actions"
+	page.add_child(actions)
+	return {"body": body, "actions": actions}
 
 
 ## Full-screen container inset by the device safe area (+ optional padding).

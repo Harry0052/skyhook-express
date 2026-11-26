@@ -9,9 +9,15 @@ var is_round: bool = false
 ## Sound played on press ("" for silent).
 var sound: String = "tap"
 var icon_scale: float = 0.5
+## Shrink the label to fit the button instead of making the button (and its row) wider. Switched on
+## by itself for buttons that share a row (SIZE_EXPAND): "Larger text" on a narrow phone would
+## otherwise push two side-by-side buttons off the screen. Set it by hand for any other button.
+var fit_text: bool = false
 
 var _icon: KitIcon
 var _tween: Tween
+var _fitted_for: String = ""
+var _wanted_px: int = 0
 
 
 func _init(p_text: String = "", p_kind: String = "primary", p_icon: String = "") -> void:
@@ -28,8 +34,42 @@ func _init(p_text: String = "", p_kind: String = "primary", p_icon: String = "")
 
 
 func _ready() -> void:
+	if size_flags_horizontal & Control.SIZE_EXPAND:
+		fit_text = true
 	restyle()
 	_layout()
+
+
+func _draw() -> void:
+	if fit_text and text != _fitted_for:
+		_fit.call_deferred()  # the text was changed after the last fit
+
+
+## Picks the largest font size (up to the normal one) at which the label fits the button.
+func _fit() -> void:
+	clip_text = fit_text
+	if not fit_text or text.is_empty() or UI.font_bold == null:
+		return
+	_fitted_for = text
+	var base := UI.fs(20)
+	var room := size.x - (54.0 if not icon_name.is_empty() else 24.0) - 24.0
+	if room <= 8.0:
+		return
+	var need := UI.font_bold.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, base).x + 2.0
+	_wanted_px = base if need <= room else maxi(12, int(floor(float(base) * room / need)))
+	# buttons that share a row share a text size (the smallest any of them needs)
+	var row_px := _wanted_px
+	var mates: Array[KitButton] = [self]
+	var parent := get_parent()
+	if parent is HBoxContainer:
+		for sib in parent.get_children():
+			var mate := sib as KitButton
+			if mate != null and mate != self and mate.fit_text and mate.visible and mate._wanted_px > 0:
+				mates.append(mate)
+				row_px = mini(row_px, mate._wanted_px)
+	for mate in mates:
+		if mate.get_theme_font_size("font_size") != row_px:
+			mate.add_theme_font_size_override("font_size", row_px)
 
 
 func set_kind(p_kind: String) -> void:
@@ -86,6 +126,7 @@ func restyle() -> void:
 	elif _icon != null:
 		_icon.queue_free()
 		_icon = null
+	_fit()
 
 
 func _box(bg: Color, corner: float, lip: int, left_pad: float) -> StyleBoxFlat:
@@ -109,6 +150,7 @@ func _box(bg: Color, corner: float, lip: int, left_pad: float) -> StyleBoxFlat:
 
 func _layout() -> void:
 	pivot_offset = size * 0.5
+	_fit()
 	if _icon == null:
 		return
 	if text.is_empty():

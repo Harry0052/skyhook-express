@@ -5,7 +5,10 @@ extends RefCounted
 
 
 static func rounded_rect(ci: CanvasItem, rect: Rect2, color: Color, radius: float = 12.0) -> void:
-	var r := minf(radius, minf(rect.size.x, rect.size.y) * 0.5)
+	# The radius stays a hair under half the short side: at exactly half, the two
+	# arcs on that side meet in one point, and rounding can make them cross, which
+	# the renderer rejects ("Invalid polygon data").
+	var r := minf(radius, minf(rect.size.x, rect.size.y) * 0.499)
 	if r <= 0.5:
 		ci.draw_rect(rect, color)
 		return
@@ -13,7 +16,7 @@ static func rounded_rect(ci: CanvasItem, rect: Rect2, color: Color, radius: floa
 
 
 static func rounded_outline(ci: CanvasItem, rect: Rect2, color: Color, radius: float = 12.0, width: float = 2.0) -> void:
-	var pts := rounded_points(rect, minf(radius, minf(rect.size.x, rect.size.y) * 0.5))
+	var pts := rounded_points(rect, minf(radius, minf(rect.size.x, rect.size.y) * 0.499))
 	pts.append(pts[0])
 	ci.draw_polyline(pts, color, width, true)
 

@@ -251,7 +251,9 @@ func shot_hires(label: String, pixels: Vector2i, out_dir: String = "") -> void:
 ## Checks that every visible, enabled button is on screen and big enough to touch.
 func audit_touch_targets(min_size: float = 44.0) -> void:
 	var vp := App.viewport_size()
-	var view := Rect2(Vector2.ZERO, vp).grow(1.0)
+	# buttons have to stay clear of the notch and the home indicator, not just on the glass
+	var m := App.safe_margins()
+	var view := Rect2(float(m["left"]), float(m["top"]), vp.x - float(m["left"]) - float(m["right"]), vp.y - float(m["top"]) - float(m["bottom"])).grow(1.0)
 	var lists_checked := {}
 	for n in get_tree().root.find_children("*", "BaseButton", true, false):
 		var b := n as BaseButton
@@ -267,7 +269,7 @@ func audit_touch_targets(min_size: float = 44.0) -> void:
 				if not view.encloses(list.get_global_rect()):
 					fail("scrolling list '%s' is partly off-screen: %s (viewport %s)" % [list.name, list.get_global_rect(), vp])
 		elif not view.encloses(r):
-			fail("button '%s' is partly off-screen: %s (viewport %s)" % [b.name, r, vp])
+			fail("button '%s' is partly off-screen or outside the safe area: %s (safe area %s)" % [b.name, r, view.grow(-1.0)])
 		if r.size.x < min_size or r.size.y < min_size:
 			fail("button '%s' is too small to touch: %s" % [b.name, r.size])
 
@@ -275,6 +277,7 @@ func audit_touch_targets(min_size: float = 44.0) -> void:
 ## Whole-screen layout audit: touch targets, scrolling lists and text. Use it
 ## on screens that are standing still (menus, dialogs, results).
 func audit_layout(min_size: float = 44.0) -> void:
+	var failed_before := failures.size()
 	audit_touch_targets(min_size)
 	var vp := App.viewport_size()
 	var view := Rect2(Vector2.ZERO, vp).grow(1.5)
@@ -296,6 +299,50 @@ func audit_layout(min_size: float = 44.0) -> void:
 			continue
 		if not view.encloses(label.get_global_rect()):
 			fail("text '%s' is partly off-screen: %s (viewport %s)" % [label.text.left(40), label.get_global_rect(), vp])
+	if failures.size() > failed_before:
+		_explain_overflow()
+
+
+## Printed with a failed audit: which controls ask for more width than the screen has. One of them
+## is what pushes everything else off the edge (a long title, a row of buttons, a label that cannot wrap).
+func _explain_overflow() -> void:
+	var vp := App.viewport_size()
+	var root: Node = App.top_modal() if App.top_modal() != null else App.current
+	if root == null:
+		return
+	var m := App.safe_margins()
+	var room := vp.x - float(m["left"]) - float(m["right"]) - 24.0
+	var wide: Array[Control] = []
+	for n in root.find_children("*", "Control", true, false):
+		var c := n as Control
+		if c.is_visible_in_tree() and _scroll_parent(c) == null and c.get_combined_minimum_size().x > room:
+			wide.append(c)
+	var shown := 0
+	for c in wide:
+		var deepest := true
+		for child in c.get_children():
+			if child is Control and wide.has(child):
+				deepest = false
+		if not deepest or shown >= 4:
+			continue
+		shown += 1
+		var what := ""
+		if c is Label:
+			what = " text '%s'" % (c as Label).text.left(40)
+		elif c is Button:
+			what = " text '%s'" % (c as Button).text.left(40)
+		var parts: PackedStringArray = []
+		for child in c.get_children():
+			if child is Control and (child as Control).visible:
+				parts.append("%s %.0f" % [child.name, (child as Control).get_combined_minimum_size().x])
+		print("[bot]   too wide: %s '%s'%s needs %.0f px, the screen has room for %.0f%s" % [c.get_class(), c.name, what, c.get_combined_minimum_size().x, room, "" if parts.is_empty() else " (children: %s)" % ", ".join(parts)])
+	var tall: Control = null
+	if root is Control:
+		for child in root.get_children():
+			if child is Control and (child as Control).visible and (child as Control).get_combined_minimum_size().y > vp.y - float(m["top"]) - float(m["bottom"]):
+				tall = child
+	if tall != null:
+		print("[bot]   too tall: '%s' needs %.0f px of height, the safe area has %.0f" % [tall.name, tall.get_combined_minimum_size().y, vp.y - float(m["top"]) - float(m["bottom"])])
 
 
 func _scroll_parent(c: Control) -> ScrollContainer:

@@ -25,11 +25,13 @@ func _enter() -> void:
 
 	var safe := UI.safe_area(20.0, 520.0)
 	add_child(safe)
-	var col := UI.vbox(12)
-	safe.add_child(col)
-	col.add_child(UI.spacer(true))
+	# the summary scrolls if a small screen (or larger text) cannot show all of it; the buttons stay pinned below
+	var page := UI.scroll_page(safe, 12.0)
+	var col: VBoxContainer = page["body"]
+	var actions: VBoxContainer = page["actions"]
 
 	var heading := UI.title("RUN BANKED" if delivered > 0 else "RUN OVER", 44, Pal.AMBER if delivered > 0 else Pal.SNOW)
+	UI.fit(heading)  # never wider than the screen, whatever the text size
 	heading.name = "Heading"
 	heading.add_theme_color_override("font_outline_color", Pal.NAVY)
 	heading.add_theme_constant_override("outline_size", 10)
@@ -46,6 +48,7 @@ func _enter() -> void:
 	card.add_child(body)
 	body.add_child(UI.label("SCORE", 14, Pal.TEXT_DIM, true))
 	var score := UI.title(str(int(summary.get("score", 0))), 56, Pal.SNOW)
+	UI.fit(score)  # never wider than the screen, whatever the text size
 	score.name = "ScoreValue"
 	body.add_child(score)
 	if new_best:
@@ -77,18 +80,17 @@ func _enter() -> void:
 		var unlock := UI.button("Unlock %s" % str(offer["name"]), "accent", "shirt")
 		unlock.name = "UnlockButton"
 		unlock.pressed.connect(func() -> void: App.go("wardrobe"))
-		col.add_child(unlock)
+		actions.add_child(unlock)
 
 	var retry := UI.button("RETRY", "primary", "retry")
 	retry.name = "RetryButton"
 	retry.custom_minimum_size.y = 66
 	retry.pressed.connect(func() -> void: App.go("game", {}))
-	col.add_child(retry)
+	actions.add_child(retry)
 	var home := UI.button("Home", "secondary", "home")
 	home.name = "HomeButton"
 	home.pressed.connect(func() -> void: App.go("home"))
-	col.add_child(home)
-	col.add_child(UI.spacer(true))
+	actions.add_child(home)
 
 	Fx.rise_in(card, 0.05)
 	Fx.rise_in(retry, 0.15)

@@ -40,6 +40,10 @@ def load_tests():
     return tests, result
 
 
+# play-throughs that repeat a screen size with the "Larger text" setting on
+TEXT_RUNS = ("large_text", "notch_large_text")
+
+
 def load_bots():
     """[(label, report dict)] for every play-through, in a stable order."""
     out = []
@@ -49,7 +53,7 @@ def load_bots():
             out.append((label, json.loads(read(path))))
         except ValueError:
             out.append((label, {"passed": False, "failures": ["report could not be read"], "steps": []}))
-    out.sort(key=lambda item: (item[0] == "large_text", item[0]))
+    out.sort(key=lambda item: (item[0] in TEXT_RUNS, item[0]))
     return out
 
 
@@ -80,7 +84,7 @@ def evidence_status(row, tests, bots):
     if not names and not checks and not any(row.get(k) for k in ("soak", "sizes", "bot_label", "large_text")):
         return "NOT RUN", "no automated check"
     problems = []
-    plain = [(label, rep) for label, rep in bots if label != "large_text"]
+    plain = [(label, rep) for label, rep in bots if label not in TEXT_RUNS]
     if row.get("soak"):
         soak_text = read(os.path.join(EV, "soak.json"))
         if not soak_text or not json.loads(soak_text).get("passed"):
@@ -89,8 +93,10 @@ def evidence_status(row, tests, bots):
         problems.append("fewer than %d screen sizes passed" % int(row["sizes"]))
     if row.get("bot_label") and not any(label == row["bot_label"] and rep.get("passed") for label, rep in bots):
         problems.append("the %s play-through did not pass" % row["bot_label"])
-    if row.get("large_text") and not any(label == "large_text" and rep.get("passed") for label, rep in bots):
-        problems.append("the larger-text play-through did not pass")
+    if row.get("large_text"):
+        text_runs = [rep for label, rep in bots if label in TEXT_RUNS]
+        if not text_runs or not all(rep.get("passed") for rep in text_runs):
+            problems.append("a larger-text play-through did not pass")
     for name in names:
         if name not in tests:
             problems.append("test `%s` was not found in the log" % name)
@@ -161,7 +167,12 @@ def main():
         failed |= not passed
         steps = len(rep.get("steps", []))
         checks = len(ok_steps(rep))
-        name = "Play-through, larger text (smallest screen)" if label == "large_text" else "Play-through %s" % label.replace("x", " x ")
+        if label == "large_text":
+            name = "Play-through, larger text (smallest screen)"
+        elif label == "notch_large_text":
+            name = "Play-through, larger text on a notched phone (first screen size, simulated insets)"
+        else:
+            name = "Play-through %s" % label.replace("x", " x ")
         if label == notch:
             name += " (with simulated notch insets)"
         detail = "%d checks passed, %d steps" % (checks, steps) if passed else "; ".join(rep.get("failures", [])[:3])
@@ -253,7 +264,7 @@ def main():
     else:
         w("No tests were found in the log.")
         w("")
-    main_bot = next((rep for label, rep in bots if label != "large_text"), None)
+    main_bot = next((rep for label, rep in bots if label not in TEXT_RUNS), None)
     if main_bot:
         w("## What the play-through does")
         w("")

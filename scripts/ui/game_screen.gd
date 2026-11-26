@@ -99,7 +99,10 @@ func _show_intro() -> void:
 		var ic := KitIcon.new(str(line[0]), Pal.CYAN, 30)
 		ic.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 		row.add_child(ic)
-		row.add_child(UI.label(str(line[1]), 19, Pal.SNOW, true, HORIZONTAL_ALIGNMENT_LEFT))
+		var text := UI.label(str(line[1]), 19, Pal.SNOW, true, HORIZONTAL_ALIGNMENT_LEFT)
+		text.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART  # wrap inside the card on narrow phones
+		text.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		row.add_child(text)
 		_intro.add(row)
 	_intro.add_button("Let's go", "primary", "go")
 	App.push_modal(_intro)

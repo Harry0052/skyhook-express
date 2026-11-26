@@ -23,6 +23,9 @@ var nav_count: int = 0
 ## Parsed command-line user args (after "--"): {"bot": "...", "shots": "...", ...}
 var args: Dictionary = {}
 var haptic_count: int = 0
+## The game's clock for timers that keep running while the app is closed. Synthetic (frame-driven)
+## when a play-test bot is attached or with `-- --synthetic-clock`, the device clock otherwise.
+var clock: WorldClock = WorldClock.new()
 var debug_overlay: bool = false:
 	set(v):
 		debug_overlay = v
@@ -67,6 +70,7 @@ func _ready() -> void:
 		if parts.size() == 4:
 			_safe_override = {"top": float(parts[0]), "bottom": float(parts[1]), "left": float(parts[2]), "right": float(parts[3])}
 	debug_overlay = args.has("debug-overlay")
+	clock.synthetic = args.has("bot") or args.has("synthetic-clock")
 	get_viewport().size_changed.connect(func() -> void: safe_area_changed.emit())
 
 
@@ -435,7 +439,8 @@ func haptic(msec: int = 15) -> void:
 		Input.vibrate_handheld(msec)
 
 
-func _process(_delta: float) -> void:
+func _process(delta: float) -> void:
+	clock.tick(delta)  # runs while paused too: time passes behind a pause menu, as it does on a device
 	if _debug != null and _debug.visible:
 		var tail := state_log.slice(maxi(0, state_log.size() - 5))
 		_debug.text = "state %s | screen %s | %d fps%s\n%s" % [state, screen_name, Engine.get_frames_per_second(), " | PAUSED" if get_tree().paused else "", "\n".join(tail)]

@@ -54,6 +54,12 @@ run_x tools/run_bot.sh bot_smoke.gd "$TMP/bot_large" "$SMALL" --large-text > "$T
 grep -E "bot\] (PASS|FAIL)" "$TMP/bot_large.log" | tail -1
 cp "$TMP/bot_large/report.json" "$EV/bot_smoke_large_text.json" 2>/dev/null || FAILED=1
 
+echo "== play-test bot with larger text on a notched phone (first size)"
+NOTCHED="$(echo $SIZES | cut -d' ' -f1)"
+run_x tools/run_bot.sh bot_smoke.gd "$TMP/bot_notch_large" "$NOTCHED" --large-text "--safe=$SAFE" > "$TMP/bot_notch_large.log" 2>&1 || FAILED=1
+grep -E "bot\] (PASS|FAIL)" "$TMP/bot_notch_large.log" | tail -1
+cp "$TMP/bot_notch_large/report.json" "$EV/bot_smoke_notch_large_text.json" 2>/dev/null || FAILED=1
+
 echo "== soak ($SOAK_MINUTES min of game time, random input)"
 HALF="$(echo $SIZES | cut -d' ' -f1 | awk -Fx '{printf "%dx%d", $1/2, $2/2}')"
 run_x tools/run_bot.sh bot_soak.gd "$TMP/soak" "$HALF" "--soak-minutes=$SOAK_MINUTES" > "$TMP/soak.log" 2>&1 || FAILED=1

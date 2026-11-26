@@ -84,13 +84,17 @@ func test_reset_progress_clears_progress_but_keeps_settings() -> void:
 	Save.commit()
 	ok(Save.flush(), "progress written")
 	var defaults: Dictionary = Save.store.defaults
+	# what a brand-new save looks like: the defaults, as the game's own repair leaves them
+	var brand_new := SaveStore.new(temp_path("brand_new"), defaults, Progress.SAVE_VERSION)
+	brand_new.sanitize_fn = Progress.sanitize
+	brand_new.load_data()
 	Save.reset_progress()
 	no(bool(Save.data["tutorial_complete"]), "tutorial flag is cleared")
 	no((Save.data["unlocked_content_ids"] as Array).has("something_earned"), "earned unlocks are cleared")
-	ok((Save.data["completed_level_ids"] as Array).is_empty(), "completed levels are cleared")
+	no((Save.data["completed_level_ids"] as Array).has("level_x"), "completed levels are cleared")
 	for key in defaults:
 		if key != "settings":
-			eq(Save.data[key], defaults[key], "'%s' is back to its default" % key)
+			eq(Save.data[key], brand_new.data[key], "'%s' is what a brand-new save has" % key)
 	near(float(Save.setting("music")), 0.2, 0.0001, "the music volume is kept")
 	ok(bool(Save.setting("reduced_motion")), "the reduce-motion choice is kept")
 	# and the cleared state is what is on disk

@@ -63,7 +63,9 @@ func _rebuild() -> void:
 		_list.add_child(head)
 		for item in Progress.items_in(slot):
 			_list.add_child(_card(slot, item))
-	_list.add_child(UI.label("Everything here is cosmetic. Stamps come only from deliveries.", 13, Pal.TEXT_DIM))
+	var footnote := UI.label("Everything here is cosmetic. Stamps come only from deliveries.", 13, Pal.TEXT_DIM)
+	footnote.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART  # a line that cannot wrap makes the whole list wider than the screen
+	_list.add_child(footnote)
 
 
 func _card(slot: String, item: Dictionary) -> Control:
