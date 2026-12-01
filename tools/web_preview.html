@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>{{TITLE}} - play in your browser</title>
+<meta name="description" content="{{DESC}}">
+<link rel="icon" href="icon.png">
+<style>
+  :root { --bg: #{{BG}}; --ink: #f4f6ff; --dim: rgba(244, 246, 255, 0.72); --w: {{W}}px; --h: {{H}}px; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; }
+  body {
+    background: radial-gradient(120% 90% at 50% 0%, color-mix(in srgb, var(--bg) 70%, white 8%), var(--bg) 60%, color-mix(in srgb, var(--bg) 70%, black 30%));
+    color: var(--ink); font: 16px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    display: flex; align-items: center; justify-content: center; gap: 48px; padding: 24px; overflow: hidden;
+  }
+  .info { max-width: 340px; }
+  .info img { width: 72px; height: 72px; border-radius: 18px; box-shadow: 0 6px 20px rgba(0, 0, 0, 0.3); }
+  h1 { margin: 14px 0 6px; font-size: 34px; line-height: 1.1; }
+  .info p { color: var(--dim); margin: 0 0 18px; }
+  .buttons { display: flex; flex-wrap: wrap; gap: 10px; }
+  .buttons a, .buttons button {
+    font: 600 15px system-ui, sans-serif; color: #1b2c48; background: #ffd47d; border: 0; border-radius: 12px;
+    padding: 11px 16px; text-decoration: none; cursor: pointer; min-height: 44px; display: inline-flex; align-items: center;
+  }
+  .buttons .ghost { background: rgba(255, 255, 255, 0.14); color: var(--ink); }
+  .note { margin-top: 18px; font-size: 14px; color: var(--dim); }
+  /* the phone: a generic handset frame sized like a common phone screen */
+  .stage { flex: none; }
+  .phone {
+    position: relative; width: calc(var(--w) + 28px); height: calc(var(--h) + 72px); padding: 44px 14px 28px;
+    border-radius: 58px; background: #0d0f14;
+    box-shadow: 0 0 0 2px #3a3f4b, 0 0 0 7px #1b1e25, 0 30px 80px rgba(0, 0, 0, 0.55);
+    transform-origin: top left;
+  }
+  .phone.land { width: calc(var(--w) + 72px); height: calc(var(--h) + 28px); padding: 14px 28px 14px 44px; }
+  .screen { position: relative; width: var(--w); height: var(--h); border-radius: 18px; overflow: hidden; background: #000; }
+  .screen iframe { display: block; width: var(--w); height: var(--h); border: 0; }
+  .island { position: absolute; z-index: 2; background: #000; border-radius: 20px; pointer-events: none; }
+  /* the camera sits in the bezel, never over the game */
+  .portrait .island { top: 12px; left: 50%; width: 96px; height: 22px; transform: translateX(-50%); background: #050608; box-shadow: inset 0 0 0 1px #22262f; }
+  .land .island { left: 12px; top: 50%; width: 22px; height: 96px; transform: translateY(-50%); background: #050608; box-shadow: inset 0 0 0 1px #22262f; }
+  /* on a real phone: just the game, full screen */
+  @media (max-width: 720px), (pointer: coarse) and (max-width: 1024px) {
+    body { padding: 0; display: block; overflow: hidden; }
+    .info, .stage { display: none; }
+    #full { display: block !important; position: fixed; inset: 0; width: 100vw; height: 100dvh; border: 0; }
+  }
+</style>
+</head>
+<body>
+  <div class="info">
+    <img src="icon.png" alt="">
+    <h1>{{TITLE}}</h1>
+    <p>{{DESC}}</p>
+    <div class="buttons">
+      <button id="restart" type="button">Restart</button>
+      <a class="ghost" href="play/" target="_blank" rel="noopener">Full window</a>
+      <a class="ghost" id="source" href="#">Source code</a>
+    </div>
+    <p class="note">Use your mouse as a finger: click to tap, click and drag to swipe or hold. Progress is saved in this browser. On a phone, open this page to play full screen.</p>
+  </div>
+  <div class="stage" id="stage">
+    <div class="phone {{ORIENT}}" id="phone">
+      <div class="island"></div>
+      <div class="screen"><iframe id="game" src="play/" title="{{TITLE}}" allow="autoplay; fullscreen"></iframe></div>
+    </div>
+  </div>
+  <iframe id="full" style="display:none" title="{{TITLE}}" allow="autoplay; fullscreen"></iframe>
+<script>
+  // the repository this page belongs to (github.io/<repo>/ -> github.com/<owner>/<repo>)
+  (function () {
+    var owner = location.hostname.split(".")[0];
+    var repo = location.pathname.split("/").filter(Boolean)[0] || "";
+    var a = document.getElementById("source");
+    if (location.hostname.endsWith("github.io") && repo) a.href = "https://github.com/" + owner + "/" + repo;
+    else a.style.display = "none";
+  })();
+  var mobile = window.matchMedia("(max-width: 720px), (pointer: coarse) and (max-width: 1024px)");
+  function setup() {
+    var game = document.getElementById("game"), full = document.getElementById("full");
+    if (mobile.matches) {
+      if (game.getAttribute("src")) game.removeAttribute("src");
+      if (!full.getAttribute("src")) full.src = "play/";
+      return;
+    }
+    if (full.getAttribute("src")) full.removeAttribute("src");
+    if (!game.getAttribute("src")) game.src = "play/";
+    // scale the phone to fit the window (the game inside keeps its real size)
+    var phone = document.getElementById("phone"), stage = document.getElementById("stage");
+    var pw = phone.offsetWidth + 16, ph = phone.offsetHeight + 16;
+    var room = Math.max(320, window.innerWidth - (window.innerWidth > 980 ? 440 : 48));
+    var k = Math.min(1, (window.innerHeight - 40) / ph, room / pw);
+    phone.style.transform = "scale(" + k + ")";
+    stage.style.width = (phone.offsetWidth * k) + "px";
+    stage.style.height = (phone.offsetHeight * k) + "px";
+  }
+  window.addEventListener("resize", setup);
+  setup();
+  document.getElementById("restart").onclick = function () {
+    var f = document.getElementById(mobile.matches ? "full" : "game");
+    f.src = "about:blank"; setTimeout(function () { f.src = "play/"; }, 50);
+  };
+  document.getElementById("game").addEventListener("load", function () { try { this.contentWindow.focus(); } catch (e) {} });
+</script>
+</body>
+</html>
