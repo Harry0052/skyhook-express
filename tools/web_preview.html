@@ -7,7 +7,7 @@
 <meta name="description" content="{{DESC}}">
 <link rel="icon" href="icon.png">
 <style>
-  :root { --bg: #{{BG}}; --ink: #f4f6ff; --dim: rgba(244, 246, 255, 0.72); --w: {{W}}px; --h: {{H}}px; }
+  :root { --bg: #{{BG}}; --ink: #{{INK}}; --dim: color-mix(in srgb, var(--ink) 74%, transparent); --w: {{W}}px; --h: {{H}}px; }
   * { box-sizing: border-box; }
   html, body { margin: 0; height: 100%; }
   body {
@@ -24,7 +24,7 @@
     font: 600 15px system-ui, sans-serif; color: #1b2c48; background: #ffd47d; border: 0; border-radius: 12px;
     padding: 11px 16px; text-decoration: none; cursor: pointer; min-height: 44px; display: inline-flex; align-items: center;
   }
-  .buttons .ghost { background: rgba(255, 255, 255, 0.14); color: var(--ink); }
+  .buttons .ghost { background: color-mix(in srgb, var(--ink) 13%, transparent); color: var(--ink); }
   .note { margin-top: 18px; font-size: 14px; color: var(--dim); }
   /* the phone: a generic handset frame sized like a common phone screen */
   .stage { flex: none; }
